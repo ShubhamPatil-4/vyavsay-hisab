@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <title>Vineyard mist sprayer in the morning</title>
+  <style>
+    .rays { animation: rays 9s ease-in-out infinite; transform-origin: 170px 300px; }
+    .cloud { animation: drift 26s ease-in-out infinite alternate; }
+    .puff { animation: puff 3.6s ease-out infinite; transform-box: fill-box; transform-origin: left center; }
+    .sway { animation: sway 5s ease-in-out infinite; transform-origin: 800px 0; }
+    .move { animation: move 14s ease-in-out infinite alternate; }
+    .fly { animation: flutter .35s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+    .bfly { animation: path 12s ease-in-out infinite; }
+    @keyframes rays { 50% { transform: rotate(6deg); opacity: .7; } }
+    @keyframes drift { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
+    @keyframes puff { 0% { transform: scale(.3); opacity: 0; } 25% { opacity: .75; } 100% { transform: scale(1.6) translateX(40px); opacity: 0; } }
+    @keyframes sway { 50% { transform: rotate(1.6deg); } }
+    @keyframes move { from { transform: translate(-14px, 4px) scale(.98); } to { transform: translate(14px, -2px) scale(1.02); } }
+    @keyframes flutter { to { transform: scaleX(.35); } }
+    @keyframes path { 0% { transform: translate(120px, 380px); } 25% { transform: translate(260px, 300px); } 50% { transform: translate(380px, 360px); } 75% { transform: translate(250px, 420px); } 100% { transform: translate(120px, 380px); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5e9fc9"/>
+      <stop offset=".45" stop-color="#a9d0de"/>
+      <stop offset=".6" stop-color="#f8dcaa"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="170" cy="300" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffef2"/>
+      <stop offset=".12" stop-color="#fff1c6" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffd690" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="row" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5f9a3a"/>
+      <stop offset="1" stop-color="#1f5a1c"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9a36d"/>
+      <stop offset="1" stop-color="#8a5e33"/>
+    </linearGradient>
+    <radialGradient id="grape" cx=".35" cy=".35" r=".7">
+      <stop offset="0" stop-color="#b48ad6"/>
+      <stop offset=".5" stop-color="#5b2d86"/>
+      <stop offset="1" stop-color="#2b0f45"/>
+    </radialGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7cc04a"/>
+      <stop offset="1" stop-color="#2d6e1f"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="mist" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+    <circle id="g" r="9" fill="url(#grape)"/>
+    <path id="lf" d="M0 0 C-20 -10 -34 -32 -22 -52 C-14 -44 -8 -48 -4 -60 C4 -50 10 -48 18 -56 C24 -38 18 -16 0 0 Z" fill="url(#leaf)"/>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#sky)"/>
+  <g class="rays" opacity=".45" fill="#fff6d8">
+    <path d="M170 300 L520 40 L560 80 Z"/><path d="M170 300 L700 180 L700 230 Z"/>
+    <path d="M170 300 L360 -20 L410 0 Z"/><path d="M170 300 L760 330 L740 370 Z"/>
+  </g>
+  <circle cx="170" cy="300" r="240" fill="url(#sun)"/>
+
+  <g class="cloud" filter="url(#soft)" fill="#fff" opacity=".7">
+    <ellipse cx="560" cy="110" rx="160" ry="26"/><ellipse cx="640" cy="90" rx="80" ry="24"/>
+    <ellipse cx="300" cy="150" rx="120" ry="18"/>
+  </g>
+
+  <!-- hills -->
+  <path d="M0 320 C120 286 240 300 360 290 C500 278 620 304 800 286 V360 H0 Z" fill="#7ea6a0" opacity=".6"/>
+  <path d="M0 338 C140 320 300 334 460 322 C600 314 700 330 800 322 V370 H0 Z" fill="#5f8f5a"/>
+
+  <!-- ground -->
+  <rect y="340" width="800" height="260" fill="url(#ground)"/>
+
+  <!-- vine rows converging to (430,340) -->
+  <g fill="url(#row)">
+    <path d="M426 340 L432 340 L-60 600 L-210 600 Z"/>
+    <path d="M428 340 L434 340 L170 600 L60 600 Z"/>
+    <path d="M432 340 L438 340 L460 600 L360 600 Z"/>
+    <path d="M436 340 L442 340 L760 600 L650 600 Z"/>
+    <path d="M440 340 L446 340 L1060 600 L920 600 Z"/>
+  </g>
+  <!-- row highlights (leaf texture) -->
+  <g fill="#8fcf55" opacity=".35">
+    <path d="M428 340 L-110 600 L-80 600 Z"/><path d="M430 340 L120 600 L140 600 Z"/>
+    <path d="M434 340 L410 600 L430 600 Z"/><path d="M438 340 L700 600 L720 600 Z"/>
+    <path d="M442 340 L990 600 L1010 600 Z"/>
+  </g>
+  <!-- trellis posts -->
+  <g stroke="#5a3b1e" stroke-width="5" stroke-linecap="round">
+    <path d="M110 490 v-60"/><path d="M250 410 v-34"/><path d="M330 372 v-18"/>
+    <path d="M520 410 v-34"/><path d="M640 470 v-52"/><path d="M760 540 v-78"/>
+  </g>
+  <!-- grapes in rows -->
+  <g>
+    <use href="#g" x="90" y="470" transform="scale(1)"/><use href="#g" x="100" y="482"/><use href="#g" x="82" y="484"/>
+    <use href="#g" x="660" y="452"/><use href="#g" x="672" y="464"/><use href="#g" x="652" y="466"/>
+  </g>
+
+  <!-- mist blower tractor in middle row -->
+  <g class="move">
+    <g transform="translate(400 382)">
+      <g class="puff" filter="url(#mist)" fill="#ffffff">
+        <ellipse cx="-30" cy="-6" rx="60" ry="26"/>
+      </g>
+      <g class="puff" filter="url(#mist)" fill="#ffffff" style="animation-delay:-1.2s">
+        <ellipse cx="-30" cy="-10" rx="60" ry="24"/>
+      </g>
+      <g class="puff" filter="url(#mist)" fill="#ffffff" style="animation-delay:-2.4s">
+        <ellipse cx="-30" cy="-2" rx="60" ry="22"/>
+      </g>
+      <!-- blower drum -->
+      <circle cx="-8" cy="-2" r="16" fill="#f0b43c" stroke="#a6731a" stroke-width="3"/>
+      <rect x="-4" y="-16" width="30" height="26" rx="6" fill="#e9e3cf"/>
+      <!-- small tractor -->
+      <rect x="26" y="-30" width="30" height="30" rx="4" fill="#1f6fb2"/>
+      <rect x="30" y="-26" width="22" height="14" rx="2" fill="#bfe3f2" opacity=".8"/>
+      <rect x="54" y="-12" width="28" height="14" rx="3" fill="#1f6fb2"/>
+      <circle cx="36" cy="6" r="11" fill="#1a1714"/><circle cx="36" cy="6" r="5" fill="#e9e2cf"/>
+      <circle cx="76" cy="9" r="7" fill="#1a1714"/><circle cx="76" cy="9" r="3" fill="#e9e2cf"/>
+    </g>
+  </g>
+
+  <!-- butterfly -->
+  <g class="bfly">
+    <g class="fly"><path d="M0 0 C-10 -12 -16 -2 -8 4 C-14 10 -4 14 0 4 C4 14 14 10 8 4 C16 -2 10 -12 0 0 Z" fill="#f0b43c"/></g>
+  </g>
+
+  <!-- foreground framing vine (top right) -->
+  <g class="sway">
+    <path d="M800 0 C740 30 700 60 690 120 C684 160 650 180 620 190" fill="none" stroke="#5a3b1e" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(700 40) rotate(150) scale(1.6)"><use href="#lf"/></g>
+    <g transform="translate(760 20) rotate(200) scale(1.4)"><use href="#lf"/></g>
+    <g transform="translate(650 160) rotate(120) scale(1.3)"><use href="#lf"/></g>
+    <g transform="translate(740 110) rotate(170) scale(1.7)"><use href="#lf"/></g>
+    <!-- bunch -->
+    <g transform="translate(690 140)">
+      <path d="M0 0 v14" stroke="#5a3b1e" stroke-width="3"/>
+      <use href="#g" x="-14" y="22"/><use href="#g" x="2" y="20"/><use href="#g" x="18" y="24"/>
+      <use href="#g" x="-8" y="38"/><use href="#g" x="10" y="38"/><use href="#g" x="-20" y="40"/><use href="#g" x="26" y="40"/>
+      <use href="#g" x="-12" y="54"/><use href="#g" x="4" y="56"/><use href="#g" x="20" y="54"/>
+      <use href="#g" x="-4" y="70"/><use href="#g" x="12" y="70"/>
+      <use href="#g" x="4" y="84"/>
+    </g>
+  </g>
+
+  <!-- foreground framing leaves (bottom left) -->
+  <g transform="translate(40 610) rotate(-20) scale(2.2)"><use href="#lf"/></g>
+  <g transform="translate(120 620) rotate(25) scale(1.8)"><use href="#lf"/></g>
+</svg>

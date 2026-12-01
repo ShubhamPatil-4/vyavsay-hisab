@@ -16,59 +16,13 @@ import { FarmerPicker } from '../shared/farmer-picker';
 import { PageShell } from '../shared/page-shell';
 import { Col, ResponsiveTable } from '../shared/responsive-table';
 import { UiService } from '../shared/ui.service';
+import { AppButton } from '../shared/button';
 
 @Component({
   selector: 'app-sprays',
-  imports: [RouterLink, MatFormFieldModule, MatSelectModule, MatButtonModule, MatIconModule, TranslocoPipe, DateRange, FarmerPicker, PageShell, ResponsiveTable],
-  template: `
-    <app-page-shell [title]="'nav.sprays' | transloco">
-      <a actions mat-flat-button class="btn-gave" routerLink="/owner/spray/new"><mat-icon>add</mat-icon>{{ 'spray.add' | transloco }}</a>
-      <div class="form-grid filters card">
-        <app-date-range [(from)]="from" [(to)]="to" />
-        <app-farmer-picker [(value)]="farmer" [required]="false" />
-        <mat-form-field>
-          <mat-label>{{ 'spray.driver' | transloco }}</mat-label>
-          <mat-select [value]="driverId()" (valueChange)="driverId.set($event)">
-            <mat-option value="">{{ 'common.all' | transloco }}</mat-option>
-            @for (d of people.drivers(); track d.id) {
-              <mat-option [value]="d.id">{{ d.name }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field>
-          <mat-label>{{ 'spray.status' | transloco }}</mat-label>
-          <mat-select [value]="status()" (valueChange)="status.set($event)">
-            <mat-option value="">{{ 'common.all' | transloco }}</mat-option>
-            <mat-option value="planned">{{ 'spray.statuses.planned' | transloco }}</mat-option>
-            <mat-option value="done">{{ 'spray.statuses.done' | transloco }}</mat-option>
-          </mat-select>
-        </mat-form-field>
-      </div>
-      <ng-template #actionsTpl let-s>
-        @if (s.status === 'planned' && s.seasonId === rates.openSeason()?.id) {
-          <button mat-stroked-button class="got" (click)="markDone(s)"><mat-icon>check</mat-icon>{{ 'driver.done' | transloco }}</button>
-        }
-        <button mat-icon-button (click)="edit(s)" [attr.aria-label]="'common.edit' | transloco"><mat-icon>edit</mat-icon></button>
-      </ng-template>
-      <app-responsive-table
-        [columns]="cols"
-        [rows]="rows()"
-        [loading]="loading()"
-        [hasMore]="hasMore()"
-        [rowActions]="actionsTpl"
-        [clickable]="true"
-        (rowClick)="edit($event)"
-        (loadMore)="load(true)"
-        emptyKey="spray.none"
-      />
-    </app-page-shell>
-  `,
-  styles: `
-    .filters {
-      margin-bottom: 12px;
-      padding-bottom: 4px;
-    }
-  `,
+  imports: [AppButton, RouterLink, MatFormFieldModule, MatSelectModule, MatButtonModule, MatIconModule, TranslocoPipe, DateRange, FarmerPicker, PageShell, ResponsiveTable],
+  templateUrl: './sprays.html',
+  styleUrl: './sprays.scss',
 })
 export class Sprays implements OnInit {
   readonly people = inject(PeopleService);

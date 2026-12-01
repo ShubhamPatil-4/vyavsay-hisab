@@ -12,12 +12,12 @@ import { NgTemplateOutlet } from '@angular/common';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatPaginator, MatPaginatorIntl, MatPaginatorModule } from '@angular/material/paginator';
-import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ScreenService } from './screen.service';
 import { formatGuntha, formatInr } from './pipes';
 import { shortDate } from '../core/date.util';
+import { AppButton } from './button';
 
 export type ColType = 'text' | 'inr' | 'date' | 'guntha' | 'num' | 'key';
 
@@ -61,7 +61,7 @@ export function paginatorIntl(t: TranslocoService): MatPaginatorIntl {
  */
 @Component({
   selector: 'app-responsive-table',
-  imports: [NgTemplateOutlet, MatTableModule, MatSortModule, MatPaginatorModule, MatButtonModule, MatProgressBarModule, TranslocoPipe],
+  imports: [AppButton, NgTemplateOutlet, MatTableModule, MatSortModule, MatPaginatorModule, MatProgressBarModule, TranslocoPipe],
   providers: [{ provide: MatPaginatorIntl, useFactory: paginatorIntl, deps: [TranslocoService] }],
   templateUrl: './responsive-table.html',
   styleUrl: './responsive-table.scss',

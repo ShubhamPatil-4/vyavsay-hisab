@@ -10,9 +10,9 @@
     </p>
   </div>
   <div class="exports no-print">
-    <button mat-stroked-button (click)="excel()" [disabled]="exporting() || loading()"><mat-icon>table_view</mat-icon>Excel</button>
-    <button mat-stroked-button (click)="pdf()" [disabled]="exporting() || loading()"><mat-icon>picture_as_pdf</mat-icon>PDF</button>
-    <button mat-flat-button (click)="print()"><mat-icon>print</mat-icon>{{ 'report.print' | transloco }}</button>
+    <button app-btn="outline" (click)="excel()" [disabled]="exporting() || loading()"><mat-icon>table_view</mat-icon>Excel</button>
+    <button app-btn="outline" (click)="pdf()" [disabled]="exporting() || loading()"><mat-icon>picture_as_pdf</mat-icon>PDF</button>
+    <button app-btn (click)="print()"><mat-icon>print</mat-icon>{{ 'report.print' | transloco }}</button>
   </div>
 </div>
 
@@ -74,7 +74,7 @@
 <section class="section">
   <div class="sec-head">
     <h2>{{ 'report.perDriver' | transloco }}</h2>
-    <a mat-button routerLink="/owner/drivers" class="no-print">{{ 'nav.drivers' | transloco }}<mat-icon iconPositionEnd>chevron_right</mat-icon></a>
+    <a app-btn="text" routerLink="/owner/drivers" class="no-print">{{ 'nav.drivers' | transloco }}<mat-icon iconPositionEnd>chevron_right</mat-icon></a>
   </div>
   <app-responsive-table
     [columns]="driverCols"

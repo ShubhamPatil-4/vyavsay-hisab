@@ -153,7 +153,7 @@
   padding: 4px 6px;
   border-top: 1px solid var(--card-border);
   background: color-mix(in srgb, var(--app-surface) 60%, transparent);
-  button[mat-button] {
+  button[app-btn] {
     min-height: 40px;
   }
 }
@@ -167,7 +167,8 @@
   padding: 32px 16px;
   color: var(--app-muted);
   text-align: center;
-  mat-icon {
+  > mat-icon {
+    /* only the big illustration icon — not the icon inside the Add button */
     font-size: 44px;
     width: 44px;
     height: 44px;

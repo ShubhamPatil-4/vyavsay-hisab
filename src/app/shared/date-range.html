@@ -1,0 +1,25 @@
+<div class="dr" [class.with-presets]="presets()">
+  @if (presets()) {
+    <mat-chip-listbox class="presets" [attr.aria-label]="'range.presets' | transloco" hideSingleSelectionIndicator>
+      @for (p of presetList; track p) {
+        <mat-chip-option [selected]="activePreset() === p" (click)="applyPreset(p)">{{ 'range.' + p | transloco }}</mat-chip-option>
+      }
+    </mat-chip-listbox>
+  }
+  <mat-form-field class="field">
+    <mat-label>{{ 'range.label' | transloco }}</mat-label>
+    <mat-date-range-input [rangePicker]="picker" [max]="maxDate()">
+      <input matStartDate [value]="start()" (dateChange)="onStart($event.value)" [placeholder]="'common.from' | transloco" />
+      <input matEndDate [value]="end()" (dateChange)="onEnd($event.value)" [placeholder]="'common.to' | transloco" />
+    </mat-date-range-input>
+    <mat-icon matPrefix class="cal">calendar_month</mat-icon>
+    @if (from() || to()) {
+      <button mat-icon-button matSuffix type="button" (click)="clear()" [attr.aria-label]="'range.clear' | transloco" class="clear">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+    <mat-datepicker-toggle matIconSuffix [for]="picker" [attr.aria-label]="'range.open' | transloco" />
+    <mat-date-range-picker #picker [touchUi]="screen.isPhone()" />
+    <mat-hint>DD/MM/YYYY – DD/MM/YYYY</mat-hint>
+  </mat-form-field>
+</div>

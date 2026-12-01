@@ -1,0 +1,11 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.stat {
+  height: 100%;
+  box-sizing: border-box;
+}
+.stat.compact {
+  padding: 10px 12px;
+}

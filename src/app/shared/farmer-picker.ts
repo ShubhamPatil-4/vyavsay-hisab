@@ -14,29 +14,7 @@ import { PeopleService } from '../core/people.service';
 @Component({
   selector: 'app-farmer-picker',
   imports: [FormsModule, MatAutocompleteModule, MatFormFieldModule, MatInputModule, MatIconModule, TranslocoPipe],
-  template: `
-    <mat-form-field>
-      <mat-label>{{ 'spray.farmer' | transloco }}</mat-label>
-      <mat-icon matPrefix>person</mat-icon>
-      <input
-        matInput
-        [ngModel]="text()"
-        (ngModelChange)="onText($event)"
-        [matAutocomplete]="auto"
-        [disabled]="disabled()"
-        autocomplete="off"
-        (focus)="onText(text())"
-      />
-      <mat-autocomplete #auto="matAutocomplete" (optionSelected)="pick($event.option.value)">
-        @for (f of options(); track f.id) {
-          <mat-option [value]="f">{{ f.name }} · <span class="muted">{{ f.village }}</span></mat-option>
-        }
-      </mat-autocomplete>
-      @if (required() && touched() && !value()) {
-        <mat-error>{{ 'err.required' | transloco }}</mat-error>
-      }
-    </mat-form-field>
-  `,
+  templateUrl: './farmer-picker.html',
 })
 export class FarmerPicker {
   private people = inject(PeopleService);

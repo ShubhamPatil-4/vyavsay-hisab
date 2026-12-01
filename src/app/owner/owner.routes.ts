@@ -25,6 +25,7 @@ export const OWNER_ROUTES: Routes = [
       { path: '', loadComponent: () => import('./dashboard').then((m) => m.Dashboard) },
       { path: 'calculator', loadComponent: () => import('./calculator').then((m) => m.Calculator) },
       { path: 'farmers', loadComponent: () => import('./farmers').then((m) => m.Farmers) },
+      { path: 'farmers/new', loadComponent: () => import('./farmer-new').then((m) => m.FarmerNew) },
       { path: 'farmers/:id', loadComponent: () => import('./farmer-detail').then((m) => m.FarmerDetail) },
       { path: 'spray/new', loadComponent: () => import('./spray-form').then((m) => m.SprayForm) },
       { path: 'spray/:id', loadComponent: () => import('./spray-form').then((m) => m.SprayForm) },

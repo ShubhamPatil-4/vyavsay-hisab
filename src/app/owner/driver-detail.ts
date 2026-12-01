@@ -18,59 +18,16 @@ import { UiService } from '../shared/ui.service';
 import { KpiCard, KpiGrid } from '../shared/kpi';
 import { PersonForm } from './farmer-form';
 import { PaymentForm, PaymentFormData } from './payment-form';
+import { AppButton } from '../shared/button';
 
 type Period = 'week' | 'month' | 'all';
 
 /** Driver: sprays done, guntha, earned, paid, balance (this week / month / all time), sprays and payments. */
 @Component({
   selector: 'app-driver-detail',
-  imports: [MatButtonModule, MatButtonToggleModule, MatIconModule, MatMenuModule, TranslocoPipe, PageShell, InrPipe, GunthaPipe, ResponsiveTable, KpiCard, KpiGrid],
-  template: `
-    @let d = driver();
-    <app-page-shell [title]="d?.name ?? ''" [subtitle]="d?.mobile" [back]="true" [loading]="loading()">
-      <ng-container actions>
-        <button mat-flat-button (click)="pay()"><mat-icon>payments</mat-icon>{{ 'payment.driverPay' | transloco }}</button>
-        <button mat-icon-button [matMenuTriggerFor]="m" [attr.aria-label]="'common.more' | transloco"><mat-icon>more_vert</mat-icon></button>
-        <mat-menu #m="matMenu" xPosition="before">
-          <button mat-menu-item (click)="edit()"><mat-icon>edit</mat-icon>{{ 'common.edit' | transloco }}</button>
-          <button mat-menu-item (click)="remove()"><mat-icon class="gave">delete</mat-icon>{{ 'common.delete' | transloco }}</button>
-        </mat-menu>
-      </ng-container>
-      <mat-button-toggle-group [value]="period()" (change)="setPeriod($event.value)" class="period">
-        <mat-button-toggle value="week">{{ 'period.week' | transloco }}</mat-button-toggle>
-        <mat-button-toggle value="month">{{ 'period.month' | transloco }}</mat-button-toggle>
-        <mat-button-toggle value="all">{{ 'period.all' | transloco }}</mat-button-toggle>
-      </mat-button-toggle-group>
-      @let b = stats();
-      <app-kpi-grid>
-        <app-kpi icon="water_drop" color="blue" label="dash.spraysDone" [value]="b.sprays" />
-        <app-kpi icon="square_foot" color="teal" label="dash.totalGuntha" [value]="b.guntha | guntha" />
-        <app-kpi icon="agriculture" color="purple" label="driver.earned" [value]="b.earned | inr" />
-        <app-kpi icon="payments" color="green" tone="got" label="driver.paid" [value]="b.paid | inr" />
-        <app-kpi icon="pending_actions" color="red" tone="gave" label="driver.balanceAll" [value]="allBal() | inr" />
-      </app-kpi-grid>
-      <h2>{{ 'nav.sprays' | transloco }}</h2>
-      <app-responsive-table
-        [columns]="sprayCols"
-        [rows]="sprays()"
-        [hasMore]="sMore()"
-        (loadMore)="loadSprays(true)"
-        [clickable]="true"
-        (rowClick)="openSpray($event)"
-        emptyKey="spray.none"
-      />
-      <h2 class="mt">{{ 'nav.payments' | transloco }}</h2>
-      <app-responsive-table [columns]="payCols" [rows]="payments()" [clickable]="true" (rowClick)="pay($event)" emptyKey="payment.none" />
-    </app-page-shell>
-  `,
-  styles: `
-    .period {
-      flex-wrap: wrap;
-    }
-    .mt {
-      margin-top: 20px;
-    }
-  `,
+  imports: [AppButton, MatButtonModule, MatButtonToggleModule, MatIconModule, MatMenuModule, TranslocoPipe, PageShell, InrPipe, GunthaPipe, ResponsiveTable, KpiCard, KpiGrid],
+  templateUrl: './driver-detail.html',
+  styleUrl: './driver-detail.scss',
 })
 export class DriverDetail implements OnInit {
   readonly id = input.required<string>();

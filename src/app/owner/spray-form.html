@@ -195,7 +195,7 @@
 
         @if (existing() && !readOnly()) {
           <div class="danger">
-            <button mat-stroked-button type="button" class="gave" (click)="remove()"><mat-icon>delete</mat-icon>{{ 'sf.delete' | transloco }}</button>
+            <button app-btn="outline" type="button" class="gave" (click)="remove()"><mat-icon>delete</mat-icon>{{ 'sf.delete' | transloco }}</button>
           </div>
         }
       </div>
@@ -240,7 +240,7 @@
         }
 
         @if (!screen.isPhone()) {
-          <button mat-flat-button class="btn-gave big save" type="submit" [disabled]="busy() || readOnly()">
+          <button app-btn class="btn-gave big save" type="submit" [disabled]="busy() || readOnly()">
             <mat-icon>save</mat-icon>{{ (existing() ? 'sf.update' : 'sf.save') | transloco }}
           </button>
           @if (submitted() && !canSave()) {
@@ -256,7 +256,7 @@
             <small class="muted">{{ 'calc.amount' | transloco }}</small>
             <strong>{{ money().amount | inr }}</strong>
           </span>
-          <button mat-flat-button class="btn-gave big" type="submit" [disabled]="busy() || readOnly()">
+          <button app-btn class="btn-gave big" type="submit" [disabled]="busy() || readOnly()">
             <mat-icon>save</mat-icon>{{ (existing() ? 'sf.update' : 'sf.save') | transloco }}
           </button>
         </div>

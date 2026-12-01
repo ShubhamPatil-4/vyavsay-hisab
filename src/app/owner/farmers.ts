@@ -19,15 +19,15 @@ import { PeopleService } from '../core/people.service';
 import { InitialsPipe, InrPipe } from '../shared/pipes';
 import { UiService } from '../shared/ui.service';
 import { KpiCard, KpiGrid } from '../shared/kpi';
-import { PersonForm, PersonFormData, PersonFormResult } from './farmer-form';
 import { PaymentForm, PaymentFormData } from './payment-form';
+import { AppButton } from '../shared/button';
 
 type Filter = 'all' | 'due' | 'paid';
 type Sort = 'name' | 'due';
 
 @Component({
   selector: 'app-farmers',
-  imports: [
+  imports: [AppButton, 
     FormsModule,
     RouterLink,
     MatFormFieldModule,
@@ -77,7 +77,6 @@ export class Farmers implements OnInit {
   });
   readonly dueCount = computed(() => this.rows().filter((f) => (this.balances()[f.id] ?? 0) > 0).length);
   readonly paidCount = computed(() => this.rows().filter((f) => this.balances()[f.id] !== undefined && this.balances()[f.id] <= 0).length);
-  readonly villages = computed(() => [...new Set(this.rows().map((f) => f.village).filter(Boolean))].sort());
 
   constructor() {
     this.search$.pipe(debounceTime(300), takeUntilDestroyed()).subscribe((v) => {
@@ -154,12 +153,9 @@ export class Farmers implements OnInit {
     );
   }
 
-  async add(): Promise<void> {
-    const r = await this.ui.open<PersonForm, PersonFormData, PersonFormResult>(PersonForm, { kind: 'farmer', villages: this.villages() });
-    if (!r) return;
-    void this.loadSummary();
-    if (r.open) await this.router.navigate(['/owner/farmers', r.id]);
-    else await this.reload();
+  /** Full-page form (farmer + first plot → add spray). */
+  add(): void {
+    void this.router.navigate(['/owner/farmers/new']);
   }
 
   addSpray(f: Doc<Farmer>): void {

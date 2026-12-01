@@ -2,7 +2,6 @@ import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { Cursor } from '../core/db.service';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
-import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { monthEnd, monthStart } from '../core/date.util';
@@ -13,45 +12,13 @@ import { PageShell } from '../shared/page-shell';
 import { Col, ResponsiveTable } from '../shared/responsive-table';
 import { UiService } from '../shared/ui.service';
 import { PaymentForm, PaymentFormData } from './payment-form';
+import { AppButton } from '../shared/button';
 
 @Component({
   selector: 'app-payments',
-  imports: [MatFormFieldModule, MatSelectModule, MatButtonModule, MatIconModule, TranslocoPipe, DateRange, PageShell, ResponsiveTable],
-  template: `
-    <app-page-shell [title]="'nav.payments' | transloco">
-      <ng-container actions>
-        <button mat-flat-button class="btn-got" (click)="add('farmer-in')"><mat-icon>add</mat-icon>{{ 'payment.youGot' | transloco }}</button>
-        <button mat-stroked-button (click)="add('driver-out')"><mat-icon>add</mat-icon>{{ 'payment.driverPay' | transloco }}</button>
-      </ng-container>
-      <div class="form-grid card filters">
-        <app-date-range [(from)]="from" [(to)]="to" />
-        <mat-form-field>
-          <mat-label>{{ 'payment.typeLabel' | transloco }}</mat-label>
-          <mat-select [value]="type()" (valueChange)="type.set($event)">
-            <mat-option value="">{{ 'common.all' | transloco }}</mat-option>
-            <mat-option value="farmer-in">{{ 'payment.type.farmer-in' | transloco }}</mat-option>
-            <mat-option value="driver-out">{{ 'payment.type.driver-out' | transloco }}</mat-option>
-          </mat-select>
-        </mat-form-field>
-      </div>
-      <app-responsive-table
-        [columns]="cols"
-        [rows]="rows()"
-        [loading]="loading()"
-        [hasMore]="hasMore()"
-        [clickable]="true"
-        (rowClick)="edit($event)"
-        (loadMore)="load(true)"
-        emptyKey="payment.none"
-      />
-    </app-page-shell>
-  `,
-  styles: `
-    .filters {
-      margin-bottom: 12px;
-      padding-bottom: 4px;
-    }
-  `,
+  imports: [AppButton, MatFormFieldModule, MatSelectModule, MatIconModule, TranslocoPipe, DateRange, PageShell, ResponsiveTable],
+  templateUrl: './payments.html',
+  styleUrl: './payments.scss',
 })
 export class Payments {
   private sprays = inject(SprayService);

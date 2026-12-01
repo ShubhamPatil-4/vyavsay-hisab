@@ -1,0 +1,10 @@
+<mat-form-field>
+  <mat-label>{{ label() | transloco }}</mat-label>
+  <mat-icon matPrefix class="cal">event</mat-icon>
+  <input matInput [matDatepicker]="picker" [value]="date()" (dateChange)="onChange($event.value)" [disabled]="disabled()" [required]="required()" />
+  <mat-datepicker-toggle matIconSuffix [for]="picker" />
+  <mat-datepicker #picker [touchUi]="screen.isPhone()" />
+  @if (showError() && !value()) {
+    <mat-error>{{ 'err.required' | transloco }}</mat-error>
+  }
+</mat-form-field>

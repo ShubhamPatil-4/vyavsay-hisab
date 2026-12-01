@@ -90,6 +90,6 @@
 }
 @if (hasMore()) {
   <div class="more">
-    <button mat-stroked-button type="button" (click)="loadMore.emit()" [disabled]="loading()">{{ 'common.loadMore' | transloco }}</button>
+    <button app-btn="outline" type="button" (click)="loadMore.emit()" [disabled]="loading()">{{ 'common.loadMore' | transloco }}</button>
   </div>
 }

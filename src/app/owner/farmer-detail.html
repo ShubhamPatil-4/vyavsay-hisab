@@ -2,8 +2,8 @@
 <app-page-shell [title]="f?.name ?? ''" [subtitle]="f ? f.village + (f.mobile ? ' · ' + f.mobile : '') : ''" [back]="true" [loading]="loading()">
   <ng-container actions>
     @if (!screen.isPhone()) {
-      <button mat-flat-button class="btn-gave" (click)="youGave()"><mat-icon>water_drop</mat-icon>{{ 'spray.youGave' | transloco }} ₹</button>
-      <button mat-flat-button class="btn-got" (click)="youGot()"><mat-icon>payments</mat-icon>{{ 'spray.youGot' | transloco }} ₹</button>
+      <button app-btn class="btn-gave" (click)="youGave()"><mat-icon>water_drop</mat-icon>{{ 'spray.youGave' | transloco }} ₹</button>
+      <button app-btn class="btn-got" (click)="youGot()"><mat-icon>payments</mat-icon>{{ 'spray.youGot' | transloco }} ₹</button>
     }
     <button mat-icon-button [matMenuTriggerFor]="menu" [attr.aria-label]="'common.more' | transloco"><mat-icon>more_vert</mat-icon></button>
     <mat-menu #menu="matMenu" xPosition="before">
@@ -31,14 +31,14 @@
   </app-kpi-grid>
 
   <div class="bill-row no-print">
-    <button mat-stroked-button (click)="copyBill()"><mat-icon>content_copy</mat-icon>{{ 'bill.copy' | transloco }}</button>
+    <button app-btn="outline" (click)="copyBill()"><mat-icon>content_copy</mat-icon>{{ 'bill.copy' | transloco }}</button>
   </div>
 
   <ng-template #plotsTpl>
     <section class="section">
       <div class="sec-head">
         <h2>{{ 'farmer.plots' | transloco }}</h2>
-        <button mat-stroked-button (click)="plotForm()"><mat-icon>add</mat-icon>{{ 'plot.add' | transloco }}</button>
+        <button app-btn="outline" (click)="plotForm()"><mat-icon>add</mat-icon>{{ 'plot.add' | transloco }}</button>
       </div>
       <div class="plots">
         @for (p of plots(); track p.id) {
@@ -61,7 +61,7 @@
               }
             </div>
             <div class="row plot-actions">
-              <button mat-flat-button class="btn-gave" (click)="youGave(p.id)"><mat-icon>water_drop</mat-icon>{{ 'plot.spray' | transloco }}</button>
+              <button app-btn class="btn-gave" (click)="youGave(p.id)"><mat-icon>water_drop</mat-icon>{{ 'plot.spray' | transloco }}</button>
               <span class="spacer"></span>
               <button mat-icon-button (click)="plotForm(p)" [attr.aria-label]="'common.edit' | transloco"><mat-icon>edit</mat-icon></button>
               <button mat-icon-button (click)="deletePlot(p)" [attr.aria-label]="'common.delete' | transloco"><mat-icon>delete</mat-icon></button>
@@ -133,7 +133,7 @@
 
 @if (screen.isPhone()) {
   <div class="khata-bar no-print">
-    <button mat-flat-button class="btn-gave big" (click)="youGave()">{{ 'spray.youGave' | transloco }} ₹</button>
-    <button mat-flat-button class="btn-got big" (click)="youGot()">{{ 'spray.youGot' | transloco }} ₹</button>
+    <button app-btn class="btn-gave big" (click)="youGave()">{{ 'spray.youGave' | transloco }} ₹</button>
+    <button app-btn class="btn-got big" (click)="youGot()">{{ 'spray.youGot' | transloco }} ₹</button>
   </div>
 }

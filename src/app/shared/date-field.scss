@@ -1,0 +1,11 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+mat-form-field {
+  width: 100%;
+}
+.cal {
+  color: var(--app-accent);
+  margin: 0 4px 0 8px;
+}

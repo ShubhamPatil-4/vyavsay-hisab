@@ -7,7 +7,7 @@ import { ThemeService } from './core/theme.service';
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet],
-  template: `<router-outlet />`,
+  templateUrl: './app.html',
 })
 export class App {
   // Instantiate early so the saved language is applied app-wide.

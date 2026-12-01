@@ -1,0 +1,120 @@
+<div class="pay" [class.in]="isIn()" [class.out]="!isIn()">
+  <!-- Header -->
+  <div class="head">
+    <span class="h-icon"><mat-icon>{{ isIn() ? 'south_west' : 'north_east' }}</mat-icon></span>
+    <div class="h-text">
+      <h2>{{ (isIn() ? 'payment.youGot' : 'payment.driverPay') | transloco }}</h2>
+      <p class="muted small">{{ (isIn() ? 'pm.subIn' : 'pm.subOut') | transloco }}</p>
+    </div>
+    <button mat-icon-button type="button" mat-dialog-close [attr.aria-label]="'common.cancel' | transloco"><mat-icon>close</mat-icon></button>
+  </div>
+  @if (busy()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <mat-dialog-content>
+      <!-- 1. Who: type switch + person -->
+      @if (!fixedPerson) {
+        <div class="types" role="radiogroup" [attr.aria-label]="'payment.typeLabel' | transloco">
+          <button type="button" role="radio" class="type t-in" [class.on]="isIn()" [attr.aria-checked]="isIn()" (click)="setType('farmer-in')">
+            <mat-icon>south_west</mat-icon>
+            <span>{{ 'payment.type.farmer-in' | transloco }}</span>
+          </button>
+          <button type="button" role="radio" class="type t-out" [class.on]="!isIn()" [attr.aria-checked]="!isIn()" (click)="setType('driver-out')">
+            <mat-icon>north_east</mat-icon>
+            <span>{{ 'payment.type.driver-out' | transloco }}</span>
+          </button>
+        </div>
+
+        <div class="who-field">
+          @if (isIn()) {
+            <app-farmer-picker [(value)]="farmer" [touched]="submitted()" />
+          } @else {
+            <mat-form-field>
+              <mat-label>{{ 'spray.driver' | transloco }}</mat-label>
+              <mat-icon matPrefix class="pre">agriculture</mat-icon>
+              <mat-select formControlName="driverId">
+                @for (d of people.drivers(); track d.id) {
+                  <mat-option [value]="d.id">{{ d.name }}</mat-option>
+                }
+              </mat-select>
+              <mat-error>{{ 'err.required' | transloco }}</mat-error>
+            </mat-form-field>
+          }
+        </div>
+      }
+
+      <!-- Person + pending balance -->
+      @if (personName()) {
+        <div class="person">
+          <span class="avatar">{{ personName() | initials }}</span>
+          <span class="p-text">
+            <strong>{{ personName() }}</strong>
+            @if (due() !== null) {
+              <small [class.gave]="due()! > 0" [class.muted]="due()! <= 0">
+                {{ (due()! > 0 ? 'pm.pending' : 'pm.nothingDue') | transloco: { v: (due()! | inr) } }}
+              </small>
+            }
+          </span>
+          @if (due()! > 0 && !data.payment) {
+            <button app-btn="outline" type="button" class="fill" (click)="fillDue()">
+              {{ 'pm.full' | transloco }}
+            </button>
+          }
+        </div>
+      }
+
+      @if (closed()) {
+        <p class="form-error"><mat-icon>lock</mat-icon>{{ 'season.closedReadOnly' | transloco }}</p>
+      }
+
+      <!-- 2. Amount (big) -->
+      <mat-form-field class="amount">
+        <mat-label>{{ 'common.amount' | transloco }}</mat-label>
+        <span matTextPrefix class="rs">₹&nbsp;</span>
+        <input matInput formControlName="amount" type="number" inputmode="numeric" min="1" cdkFocusInitial />
+        @if (after() !== null) {
+          <mat-hint>{{ 'pm.after' | transloco: { v: (after()! | inr) } }}</mat-hint>
+        }
+        <mat-error><app-field-error [control]="form.controls.amount" /></mat-error>
+      </mat-form-field>
+
+      <!-- 3. Mode -->
+      <div class="label">{{ 'payment.mode' | transloco }}</div>
+      <div class="modes" role="radiogroup" [attr.aria-label]="'payment.mode' | transloco">
+        @for (m of modes; track m.value) {
+          <button type="button" role="radio" class="mode" [class.on]="mode() === m.value" [attr.aria-checked]="mode() === m.value" (click)="form.controls.mode.setValue(m.value)">
+            <mat-icon>{{ m.icon }}</mat-icon>{{ 'payment.modes.' + m.value | transloco }}
+          </button>
+        }
+      </div>
+
+      <!-- 4. Date + note -->
+      <div class="row2">
+        <app-date-field [value]="form.controls.date.value" (valueChange)="form.controls.date.setValue($event)" [showError]="submitted()" />
+        <mat-form-field>
+          <mat-label>{{ 'common.note' | transloco }} ({{ 'common.optional' | transloco }})</mat-label>
+          <mat-icon matPrefix class="pre">edit_note</mat-icon>
+          <input matInput formControlName="note" maxlength="200" />
+        </mat-form-field>
+      </div>
+    </mat-dialog-content>
+
+    <mat-dialog-actions>
+      @if (data.payment && !closed()) {
+        <button app-btn="text" type="button" class="gave del" (click)="remove()"><mat-icon>delete</mat-icon>{{ 'common.delete' | transloco }}</button>
+      }
+      <span class="spacer"></span>
+      <button app-btn="text" type="button" mat-dialog-close>{{ 'common.cancel' | transloco }}</button>
+      <button app-btn type="submit" class="save" [disabled]="busy() || closed()">
+        <mat-icon>check</mat-icon>
+        @if (amountNum() > 0) {
+          {{ 'pm.saveAmt' | transloco: { v: (amountNum() | inr) } }}
+        } @else {
+          {{ 'common.save' | transloco }}
+        }
+      </button>
+    </mat-dialog-actions>
+  </form>
+</div>

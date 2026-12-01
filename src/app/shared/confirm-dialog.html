@@ -1,0 +1,12 @@
+<h2 mat-dialog-title>{{ data.title | transloco: data.params }}</h2>
+@if (data.message) {
+  <mat-dialog-content>
+    <p>{{ data.message | transloco: data.params }}</p>
+  </mat-dialog-content>
+}
+<mat-dialog-actions align="end">
+  <button app-btn="text" [mat-dialog-close]="false">{{ 'common.cancel' | transloco }}</button>
+  <button app-btn [class.btn-gave]="data.danger" [mat-dialog-close]="true" cdkFocusInitial>
+    {{ data.ok ?? 'common.ok' | transloco }}
+  </button>
+</mat-dialog-actions>

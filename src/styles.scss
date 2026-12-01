@@ -6,8 +6,8 @@ html {
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$green-palette,
+        primary: mat.$green-palette,
+        tertiary: mat.$orange-palette,
       ),
       typography: (
         plain-family: "'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
@@ -17,29 +17,31 @@ html {
     )
   );
 
-  /* Brand colours */
-  --app-primary: #0b4fb3;
-  --app-primary-strong: #0b4fb3;
-  --app-primary-soft: #e3ecfa;
+  /* Brand colours — farm green (matches the login page) */
+  --app-primary: #2e7d32;
+  --app-primary-strong: #1b5e20;
+  --app-primary-soft: #e8f5e9;
+  --app-harvest: #e8a317; /* amber accent (sun / harvest) */
+  --app-harvest-soft: #fff4dc;
   --app-gave: #b3122a; /* due / "you gave" */
   --app-got: #0b7a44; /* paid / "you got" */
   --app-gave-soft: #fde8eb;
   --app-got-soft: #e2f4ea;
 
-  /* Soft rose dashboard look */
-  --app-bg: #fafafb;
+  /* Soft farm look: cream page, white cards with a light leaf tint */
+  --app-bg: #f6f7f1;
   --app-surface: #ffffff;
-  --app-text: #1d1d22;
-  --app-muted: #6b6b76;
-  --app-border: #eee6e9;
-  --app-accent: #b3122a; /* active nav item */
-  --app-accent-soft: #fdeef1;
-  --card-bg: linear-gradient(180deg, #ffffff 0%, #fff6f8 100%);
-  --card-border: #f2d9df;
-  --card-shadow: 0 1px 2px rgb(179 18 42 / 4%), 0 4px 14px rgb(179 18 42 / 5%);
+  --app-text: #1d2a1e;
+  --app-muted: #66705f;
+  --app-border: #e3eadb;
+  --app-accent: #2e7d32; /* active nav item */
+  --app-accent-soft: #e8f5e9;
+  --card-bg: linear-gradient(180deg, #ffffff 0%, #f7fbf3 100%);
+  --card-border: #dcebd3;
+  --card-shadow: 0 1px 2px rgb(27 94 32 / 4%), 0 4px 14px rgb(27 94 32 / 6%);
   --rail-bg: #ffffff;
-  --rail-shadow: 0 6px 24px rgb(20 20 40 / 10%);
-  --icon-tile: #f6f6f8;
+  --rail-shadow: 0 6px 24px rgb(27 60 20 / 10%);
+  --icon-tile: #f1f5ec;
 
   @include mat.toolbar-overrides((container-background-color: transparent, container-text-color: var(--app-text)));
   @include mat.button-overrides((filled-container-color: var(--app-primary), filled-label-text-color: #fff));
@@ -47,26 +49,28 @@ html {
 
 html.dark-theme {
   color-scheme: dark;
-  --app-primary: #2f6fd6;
-  --app-primary-strong: #9cc0ff;
-  --app-primary-soft: #1c2b45;
+  --app-primary: #43a047;
+  --app-primary-strong: #a5d6a7;
+  --app-primary-soft: #1d2f1f;
+  --app-harvest: #ffca6a;
+  --app-harvest-soft: #3a2f17;
   --app-gave: #ff8a99;
   --app-got: #6fdca3;
   --app-gave-soft: #3a1a20;
   --app-got-soft: #12301f;
-  --app-bg: #111418;
-  --app-surface: #1b1f25;
-  --app-text: #e7eaf0;
-  --app-muted: #a5adba;
-  --app-border: #2e343d;
-  --app-accent: #ff8a99;
-  --app-accent-soft: #3a1a20;
-  --card-bg: linear-gradient(180deg, #1b1f25 0%, #211b20 100%);
-  --card-border: #3a2a31;
+  --app-bg: #111511;
+  --app-surface: #1a201b;
+  --app-text: #e7ece4;
+  --app-muted: #a4ae9f;
+  --app-border: #2c362d;
+  --app-accent: #81c784;
+  --app-accent-soft: #1d2f1f;
+  --card-bg: linear-gradient(180deg, #1a201b 0%, #1b231c 100%);
+  --card-border: #2c3a2e;
   --card-shadow: 0 1px 2px rgb(0 0 0 / 30%);
-  --rail-bg: #1b1f25;
+  --rail-bg: #1a201b;
   --rail-shadow: 0 6px 24px rgb(0 0 0 / 45%);
-  --icon-tile: #262b33;
+  --icon-tile: #252d26;
 }
 
 /* ---------- Base ---------- */
@@ -326,7 +330,9 @@ html.dark-theme .stat-icon {
 .form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 4px 12px;
+  /* subscriptSizing is 'dynamic': hints/errors take no reserved space, so rows need room
+     for the hint + the next field's floating label */
+  gap: 24px 14px;
   align-items: start;
 }
 .form-grid .full {
@@ -385,15 +391,7 @@ mat-form-field {
   }
 }
 
-/* Red/green action buttons (khata-book style) */
-.btn-gave.mat-mdc-button-base {
-  background: #b3122a !important;
-  color: #fff !important;
-}
-.btn-got.mat-mdc-button-base {
-  background: #0b7a44 !important;
-  color: #fff !important;
-}
+/* Red/green action buttons (khata-book style): class .btn-gave / .btn-got on an app-btn — see shared/button.scss */
 
 .empty {
   text-align: center;

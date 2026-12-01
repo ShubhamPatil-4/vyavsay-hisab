@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 400">
+  <title>Indian farmer greeting with namaste</title>
+  <style>
+    .bow { animation: bow 5s ease-in-out infinite; transform-origin: 100px 240px; }
+    .tail { animation: tail 3.5s ease-in-out infinite; transform-origin: 128px 54px; }
+    .blink { animation: blink 4.6s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .look { animation: look 7s ease-in-out infinite; }
+    @keyframes bow { 0%, 55%, 100% { transform: none; } 68%, 80% { transform: translateY(4px) rotate(0.001deg) scaleY(.985); } }
+    @keyframes tail { 50% { transform: rotate(4deg); } }
+    @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.08); } }
+    @keyframes look { 0%, 40%, 100% { transform: translateX(0); } 50%, 65% { transform: translateX(-1.4px); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs>
+    <!-- light comes from the upper-left (sunset glow), shadows fall to the right -->
+    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c99168"/>
+      <stop offset=".55" stop-color="#a06a43"/>
+      <stop offset="1" stop-color="#6e4126"/>
+    </linearGradient>
+    <radialGradient id="face" cx=".38" cy=".38" r=".75">
+      <stop offset="0" stop-color="#d29b70"/>
+      <stop offset=".55" stop-color="#a86f46"/>
+      <stop offset="1" stop-color="#6c3f24"/>
+    </radialGradient>
+    <linearGradient id="pheta" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffc061"/>
+      <stop offset=".45" stop-color="#f27d1f"/>
+      <stop offset="1" stop-color="#a8360a"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffd38a"/>
+      <stop offset=".5" stop-color="#f59a3a"/>
+      <stop offset="1" stop-color="#b8480f"/>
+    </linearGradient>
+    <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e9e2d2"/>
+      <stop offset=".28" stop-color="#ffffff"/>
+      <stop offset=".62" stop-color="#eee8db"/>
+      <stop offset="1" stop-color="#b9ad95"/>
+    </linearGradient>
+    <linearGradient id="sleeveL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d8cfbc"/><stop offset=".45" stop-color="#ffffff"/><stop offset="1" stop-color="#e2dac9"/>
+    </linearGradient>
+    <linearGradient id="sleeveR" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#efe9dc"/><stop offset=".5" stop-color="#dcd3c0"/><stop offset="1" stop-color="#a99d85"/>
+    </linearGradient>
+    <linearGradient id="palm" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d49d72"/><stop offset=".5" stop-color="#b17748"/><stop offset="1" stop-color="#7a4a2b"/>
+    </linearGradient>
+    <linearGradient id="gamcha" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ef5a4a"/><stop offset="1" stop-color="#a51f1f"/>
+    </linearGradient>
+    <radialGradient id="ao" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ground contact shadow -->
+  <ellipse cx="100" cy="388" rx="66" ry="10" fill="url(#ao)"/>
+
+  <!-- ===== dhoti / legs ===== -->
+  <path d="M64 232 H136 L144 346 C140 362 126 370 113 370 L102 292 L98 292 L87 370 C74 370 60 362 56 346 Z" fill="url(#cloth)"/>
+  <!-- dhoti folds (shadows) -->
+  <path d="M100 240 V292" stroke="#b9ad95" stroke-width="2.4"/>
+  <path d="M68 322 C80 338 90 344 97 344" stroke="#c7bca6" stroke-width="2.2" fill="none"/>
+  <path d="M132 322 C120 338 110 344 103 344" stroke="#b3a78f" stroke-width="2.2" fill="none"/>
+  <path d="M120 240 C124 280 130 320 138 350" stroke="#000" stroke-opacity=".08" stroke-width="10" fill="none"/>
+  <path d="M74 250 C72 290 70 320 66 344" stroke="#fff" stroke-opacity=".7" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- shins + chappals -->
+  <rect x="80" y="364" width="15" height="18" rx="6" fill="url(#skin)"/>
+  <rect x="105" y="364" width="15" height="18" rx="6" fill="url(#skin)"/>
+  <path d="M71 380 h28 a4.5 4.5 0 0 1 0 9 h-28 a4.5 4.5 0 0 1 0 -9 Z" fill="#5a3418"/>
+  <path d="M101 380 h28 a4.5 4.5 0 0 1 0 9 h-28 a4.5 4.5 0 0 1 0 -9 Z" fill="#4a2a12"/>
+  <path d="M73 381 h24" stroke="#8a5a32" stroke-width="1.5"/>
+
+  <g class="bow">
+    <!-- pheta tail (shemla) behind -->
+    <path class="tail" d="M126 52 C148 84 152 128 142 166 L128 162 C134 126 130 92 116 64 Z" fill="url(#pheta)"/>
+    <path class="tail" d="M128 70 C138 96 140 126 134 156" stroke="#7a2606" stroke-opacity=".35" stroke-width="3" fill="none"/>
+
+    <!-- ===== kurta ===== -->
+    <path d="M60 128 C64 112 82 106 100 106 C118 106 136 112 140 128 L146 238 C126 248 74 248 54 238 Z" fill="url(#cloth)"/>
+    <!-- side shadow + fabric folds -->
+    <path d="M128 120 C136 150 140 196 142 238 C134 242 128 244 122 245 C124 200 124 160 120 126 Z" fill="#000" opacity=".08"/>
+    <path d="M78 180 C80 200 80 220 78 242" stroke="#d3c9b4" stroke-width="2" fill="none"/>
+    <path d="M118 182 C118 204 120 224 122 244" stroke="#c4b9a2" stroke-width="2" fill="none"/>
+    <!-- placket -->
+    <path d="M100 110 V140" stroke="#cfc6b3" stroke-width="2"/>
+    <circle cx="100" cy="118" r="1.9" fill="#b9ae96"/><circle cx="100" cy="128" r="1.9" fill="#b9ae96"/>
+    <!-- gamcha over the left shoulder -->
+    <path d="M58 126 C64 114 78 110 88 112 L76 236 L62 232 Z" fill="url(#gamcha)"/>
+    <path d="M68 118 L65 232" stroke="#ffd25e" stroke-width="1.6"/>
+    <path d="M78 114 L71 234" stroke="#ffd25e" stroke-width="1.6"/>
+    <path d="M62 232 L64 244 M68 233 L70 245 M74 235 L75 246" stroke="#c22a2a" stroke-width="1.6"/>
+
+    <!-- ===== arms ===== -->
+    <path d="M65 126 C56 150 54 172 61 192" stroke="url(#sleeveL)" stroke-width="22" stroke-linecap="round" fill="none"/>
+    <path d="M135 126 C144 150 146 172 139 192" stroke="url(#sleeveR)" stroke-width="22" stroke-linecap="round" fill="none"/>
+    <!-- forearms meeting at the chest -->
+    <path d="M61 192 C74 190 87 180 94 170" stroke="#f6f2e9" stroke-width="17" stroke-linecap="round" fill="none"/>
+    <path d="M139 192 C126 190 113 180 106 170" stroke="#d9d0bd" stroke-width="17" stroke-linecap="round" fill="none"/>
+    <path d="M64 186 C76 184 86 176 92 168" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".9"/>
+    <!-- joined palms (namaste) -->
+    <ellipse cx="102" cy="176" rx="12" ry="5" fill="#000" opacity=".12"/>
+    <path d="M100 124 C91 128 88 144 89 160 C90 171 95 178 100 178 C105 178 110 171 111 160 C112 144 109 128 100 124 Z" fill="url(#palm)"/>
+    <path d="M100 127 V176" stroke="#5e341b" stroke-width="1.7"/>
+    <path d="M93 136 C92 146 92 156 94 166" stroke="#fff" stroke-opacity=".3" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M92 150 h5 M103 150 h5 M92 158 h5 M103 158 h5" stroke="#5e341b" stroke-width="1" opacity=".55"/>
+
+    <!-- ===== neck + head ===== -->
+    <rect x="89" y="90" width="22" height="22" rx="7" fill="url(#skin)"/>
+    <ellipse cx="100" cy="104" rx="14" ry="5" fill="#000" opacity=".22"/>
+    <ellipse cx="100" cy="72" rx="26" ry="29" fill="url(#face)"/>
+    <!-- ears -->
+    <ellipse cx="74" cy="74" rx="5" ry="8.5" fill="#b07a52"/>
+    <ellipse cx="74.5" cy="74" rx="2.2" ry="4.5" fill="#7a4a2b" opacity=".6"/>
+    <ellipse cx="126" cy="74" rx="5" ry="8.5" fill="#7d4c2c"/>
+    <!-- cheek shading + highlight for volume -->
+    <ellipse cx="116" cy="82" rx="9" ry="12" fill="#5a3019" opacity=".18"/>
+    <ellipse cx="86" cy="78" rx="6" ry="5" fill="#e8a27a" opacity=".35"/>
+    <!-- shadow under the turban -->
+    <path d="M76 58 C88 54 112 54 124 58 L124 64 C112 60 88 60 76 64 Z" fill="#3a1c0c" opacity=".3"/>
+    <!-- tilak -->
+    <path d="M100 58 v9" stroke="#e0461b" stroke-width="3" stroke-linecap="round"/>
+    <!-- brows -->
+    <path d="M83 63 q7 -5 13 -1 M104 62 q6 -4 13 1" stroke="#24150b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <!-- open eyes -->
+    <g class="blink">
+      <ellipse cx="90" cy="71" rx="5.4" ry="4.2" fill="#fbf6ee"/>
+      <ellipse cx="110" cy="71" rx="5.4" ry="4.2" fill="#f0e9dd"/>
+      <g class="look">
+        <circle cx="90.6" cy="71.4" r="3" fill="#3b2412"/>
+        <circle cx="110.6" cy="71.4" r="3" fill="#3b2412"/>
+        <circle cx="90.6" cy="71.4" r="1.5" fill="#0d0703"/>
+        <circle cx="110.6" cy="71.4" r="1.5" fill="#0d0703"/>
+        <circle cx="89.4" cy="70.2" r="1" fill="#fff"/>
+        <circle cx="109.4" cy="70.2" r="1" fill="#fff"/>
+      </g>
+      <path d="M84.4 70 q5.6 -5 11.2 0 M104.4 70 q5.6 -5 11.2 0" stroke="#2a170b" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </g>
+    <!-- nose with highlight -->
+    <path d="M100 72 q-5 10 -1 13 q4 1 6 -1" stroke="#6a3d22" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M99 74 q-2 5 -1 8" stroke="#e9b08a" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".8"/>
+    <!-- moustache (mishi) -->
+    <path d="M100 88 C94 84 83 84 76 91 C83 91 88 94 94 94 C97 94 99 92 100 91 C101 92 103 94 106 94 C112 94 117 91 124 91 C117 84 106 84 100 88 Z" fill="#161616"/>
+    <path d="M86 88 C90 87 95 87 98 89" stroke="#555" stroke-width="1" fill="none"/>
+    <!-- smile -->
+    <path d="M92 97 q8 6 16 0" stroke="#5a2f19" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <!-- chin highlight -->
+    <ellipse cx="96" cy="99" rx="5" ry="2" fill="#e8a27a" opacity=".3"/>
+
+    <!-- ===== pheta (Maharashtrian turban), wraps shaded for depth ===== -->
+    <path d="M73 62 C68 36 84 20 101 20 C120 20 134 36 128 62 C118 53 84 53 73 62 Z" fill="url(#pheta)"/>
+    <path d="M74 56 C88 46 114 46 128 56 L127 61 C114 52 88 52 75 61 Z" fill="url(#band)"/>
+    <path d="M77 45 C90 36 112 36 126 45 L124 50 C112 42 90 42 78 50 Z" fill="#c9470e" opacity=".55"/>
+    <path d="M82 35 C94 28 110 28 121 35 L119 39 C109 33 95 33 84 39 Z" fill="url(#band)" opacity=".9"/>
+    <path d="M84 30 C88 26 94 23 100 22" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M118 28 C124 36 128 46 127 58" stroke="#5a1c04" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <!-- turu (crest) -->
+    <path d="M110 26 C114 8 130 0 137 9 C129 11 121 18 117 30 Z" fill="url(#pheta)"/>
+    <path d="M114 22 C118 12 126 7 132 8" stroke="#ffd38a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,57 @@
+<div class="auth-page">
+  <div class="auth-top"><app-lang-toggle /></div>
+  <div class="auth-card card">
+    <div class="auth-logo"><mat-icon>admin_panel_settings</mat-icon></div>
+    <h1>{{ 'setup.title' | transloco }}</h1>
+    @if (state() === 'checking') {
+      <mat-progress-bar mode="indeterminate" />
+    } @else if (state() === 'locked') {
+      <p role="status">{{ 'setup.locked' | transloco }}</p>
+      <a app-btn class="big" routerLink="/login">{{ 'auth.login' | transloco }}</a>
+    } @else {
+      <p class="muted">{{ 'setup.hint' | transloco }}</p>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="stack">
+        <mat-form-field>
+          <mat-label>{{ 'settings.businessName' | transloco }}</mat-label>
+          <input matInput formControlName="businessName" maxlength="60" />
+          <mat-error><app-field-error [control]="form.controls.businessName" /></mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'setup.ownerName' | transloco }}</mat-label>
+          <input matInput formControlName="name" maxlength="60" autocomplete="name" />
+          <mat-error><app-field-error [control]="form.controls.name" /></mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'settings.ownerMobile' | transloco }}</mat-label>
+          <input matInput formControlName="mobile" type="tel" inputmode="numeric" maxlength="10" />
+          <mat-hint>{{ 'common.optional' | transloco }}</mat-hint>
+          <mat-error><app-field-error [control]="form.controls.mobile" kind="mobile" /></mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'auth.username' | transloco }}</mat-label>
+          <input matInput formControlName="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" />
+          <mat-hint>{{ 'auth.usernameHint' | transloco }}</mat-hint>
+          <mat-error><app-field-error [control]="form.controls.username" kind="username" /></mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'auth.newPassword' | transloco }}</mat-label>
+          <input matInput formControlName="password" type="password" autocomplete="new-password" />
+          <mat-hint>{{ 'auth.passwordHint' | transloco }}</mat-hint>
+          <mat-error><app-field-error [control]="form.controls.password" kind="password" /></mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'auth.confirmPassword' | transloco }}</mat-label>
+          <input matInput formControlName="password2" type="password" autocomplete="new-password" />
+          <mat-error><app-field-error [control]="form.controls.password2" kind="password" /></mat-error>
+        </mat-form-field>
+        @if (error()) {
+          <p class="form-error" role="alert">{{ 'auth.err.' + error() | transloco }}</p>
+        }
+        @if (busy()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+        <button app-btn class="big" type="submit" [disabled]="busy()">{{ 'setup.create' | transloco }}</button>
+      </form>
+    }
+  </div>
+</div>

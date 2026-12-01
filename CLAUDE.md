@@ -1,4 +1,4 @@
-# CLAUDE.md — Spray Hisab (फवारणी हिशोब)
+# CLAUDE.md — Patil Farm (पाटील फार्म) · spray accounts (फवारणी हिशोब)
 
 ## Working rules (from the user)
 - **Never run git commands** (no commit, push, add, reset). Only write code; the user does git.
@@ -55,12 +55,18 @@ Required test: 430 plants 4×7 → 11.06 g, ₹498, ₹55, ₹443, 48 L; direct 
 ## UI conventions
 - All visible text via Transloco keys; add every key to **both** `mr.json` and `en.json` (`app.spec.ts` checks parity).
 - Mobile-first; breakpoints phone <600, tablet 600–1023, desktop ≥1024 (`ScreenService`). No Bootstrap/Tailwind.
-- **Look (user's choice):** soft white/rose cards (`--card-bg`, `--card-border`, `--card-shadow`), stat cards with round `.stat-icon` badges, dashboard "Welcome back 👋" + Quick Access cards.
+- **Look (user's choice): farm theme everywhere** — cream page `#F6F7F1`, white cards with a light leaf tint (`--card-bg`, `--card-border`, `--card-shadow`), green active nav, amber `--app-harvest` accent, stat cards with round `.stat-icon` badges. Login and inner screens share this palette.
+- **Dashboard (user's choice: simple):** greeting + season chip, one **Add farmer** button (full page `/owner/farmers/new` → then Add spray; no Add spray button on Home — it is in the nav), period toggle (today/month/season), 4 KPI cards (billed, received, profit, pending from farmers), due list, recent activity. No chart, no driver cards, no Quick Access list, no custom range.
+- **Login page:** follows the theme chosen inside the app (no theme button on the login page — user's choice; dark styles = `:host-context(html.dark-theme)` block at the end of login.scss). Light = LIGHT farm-morning backdrop (cream → soft green, user said the dark one was too dark), white card, green fields + green Log in button, animated SVG slider (`public/login/*.svg`), 3D mouse tilt, namaste farmer peeking over the card (≥1024 px), brand "Patil Farm" (`auth.brand`).
 - **Navigation (user's choice, overrides the spec's 240 px drawer):** floating rounded icon-only sidebar with tooltips on tablet AND desktop; bottom nav on phones.
 - **Theme:** `ThemeService` — always starts LIGHT (ignores OS dark mode); dark only via `html.dark-theme`, toggled from the profile menu / top-bar button, saved in localStorage. Never reintroduce `prefers-color-scheme`.
 - **Reuse, don't repeat (user's rule):** every data table = `<app-responsive-table>` (columns via `Col<T>[]`; `footer` for a totals row, `paginate`, `hasMore`/`loadMore`, `rowActions`, `rowClick`). Every KPI / stat card = `<app-kpi>` inside `<app-kpi-grid [cols]>` (shared/kpi.ts; `label` is a Transloco key, `value`/`sub` pre-formatted). Never hand-write `<table>` or `.stat` markup in pages.
-- Reports page has **no chart** (user's choice) — tables + KPI cards only. The dashboard keeps its 6-month chart.
+- **One component = three files (user's rule):** `name.ts` + `name.html` (`templateUrl`) + `name.scss` (`styleUrl`, when it has styles), side by side in the same folder. No inline `template:` / `styles:`. One component per file (e.g. `KpiGrid` lives in `kpi-grid.ts`, re-exported from `kpi.ts`).
+- **Buttons = shared `app-btn` (shared/button.ts):** put it on a native element — `<button app-btn>` (primary), `app-btn="outline"`, `app-btn="text"`, `app-btn="danger"`, `app-btn="success"`; inputs `icon`, `iconEnd`, `size="lg"`, `loading`, `full`; `<a app-btn routerLink>` for links. `.btn-gave`/`.btn-got`/`.big` still map to danger/success/lg. Never use `mat-flat-button` / `mat-stroked-button` / `mat-button` for text buttons; only round icon-only buttons stay `mat-icon-button`.
+- **Form spacing:** `subscriptSizing: 'dynamic'` is global, so stacked fields need row gaps (global `.form-grid` uses `gap: 24px 14px`); never let a hint touch the next field's floating label.
+- **Branding:** name "Patil Farm" / "पाटील फार्म" (`app.name`, `auth.brand`, `<title>` in index.html); favicon = green tile + white tractor + sun (`public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, theme-color `#2e7d32`).
+- Reports page has **no chart** (user's choice) — tables + KPI cards only. The dashboard has no chart either.
 - `ResponsiveTable` row buttons input is `rowActions` — never name an input `actions` (it would match `PageShell`'s `[actions]` content slot).
-- Colours: primary `#0B4FB3`, gave/due red `#B3122A` (`.gave`, `.btn-gave`), got/paid green `#0B7A44` (`.got`, `.btn-got`).
+- Colours: primary farm green `#2E7D32` (strong `#1B5E20`, soft `#E8F5E9`; Material palette `green`, tertiary `orange`), gave/due red `#B3122A` (`.gave`, `.btn-gave`), got/paid green `#0B7A44` (`.got`, `.btn-got`).
 - Touch targets ≥ 44 px, base font 16 px, no fixed heights on text, no horizontal scroll at 360 px.
 - Confirm before delete (`UiService.confirmDelete`), toast after save (`UiService.saved`).

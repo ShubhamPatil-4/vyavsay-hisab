@@ -25,11 +25,12 @@ import { PageShell } from '../shared/page-shell';
 import { GunthaPipe, InitialsPipe, InrPipe, ShortDatePipe } from '../shared/pipes';
 import { ScreenService } from '../shared/screen.service';
 import { UiService } from '../shared/ui.service';
+import { AppButton } from '../shared/button';
 
 /** Add / edit spray. Amounts auto-fill from the plot and current rates; saved sprays keep their locked rates. */
 @Component({
   selector: 'app-spray-form',
-  imports: [
+  imports: [AppButton, 
     FormsModule,
     MatFormFieldModule,
     MatInputModule,

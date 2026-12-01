@@ -1,0 +1,43 @@
+<app-page-shell [title]="'nav.seasons' | transloco" [loading]="loading()">
+  @let open = rates.openSeason();
+  @if (open) {
+    <div class="card stack">
+      <h2>{{ 'season.current' | transloco: { name: open.name } }}</h2>
+      <p class="muted">{{ 'season.started' | transloco }}: {{ open.start | sdate }}</p>
+      <div class="form-grid">
+        <mat-form-field>
+          <mat-label>{{ 'season.endDate' | transloco }}</mat-label>
+          <input matInput type="date" [(ngModel)]="endDate" [min]="open.start" />
+        </mat-form-field>
+      </div>
+      <p class="muted small">{{ 'season.closeHint' | transloco }}</p>
+      <div><button app-btn class="btn-gave" (click)="close()"><mat-icon>lock</mat-icon>{{ 'season.close' | transloco }}</button></div>
+    </div>
+  } @else {
+    <div class="card stack">
+      <h2>{{ 'season.start' | transloco }}</h2>
+      <p class="muted">{{ 'season.offHint' | transloco }}</p>
+      <div class="form-grid">
+        <mat-form-field>
+          <mat-label>{{ 'common.name' | transloco }}</mat-label>
+          <input matInput [(ngModel)]="name" maxlength="40" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'season.startDate' | transloco }}</mat-label>
+          <input matInput type="date" [(ngModel)]="startDate" />
+        </mat-form-field>
+      </div>
+      <div><button app-btn class="btn-got" (click)="start()" [disabled]="!name.trim() || !startDate"><mat-icon>play_arrow</mat-icon>{{ 'season.start' | transloco }}</button></div>
+    </div>
+  }
+  <h2 class="mt">{{ 'season.all' | transloco }}</h2>
+  <div class="list">
+    @for (s of seasons(); track s.id) {
+      <div class="card srow">
+        <strong>{{ s.name }}</strong>
+        <span class="muted">{{ s.start | sdate }} – {{ s.end ? (s.end | sdate) : ('season.ongoing' | transloco) }}</span>
+        <span class="badge" [class.got]="s.status === 'open'">{{ 'season.status.' + s.status | transloco }}</span>
+      </div>
+    }
+  </div>
+</app-page-shell>

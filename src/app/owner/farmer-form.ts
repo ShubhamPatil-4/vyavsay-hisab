@@ -15,6 +15,7 @@ import { PeopleService } from '../core/people.service';
 import { UiService } from '../shared/ui.service';
 import { FieldError } from '../shared/field-error';
 import { InitialsPipe } from '../shared/pipes';
+import { AppButton } from '../shared/button';
 
 export interface PersonFormData {
   kind: 'farmer' | 'driver';
@@ -32,7 +33,7 @@ export interface PersonFormResult {
 /** Add / edit a farmer or a driver (records only — they do not log in). */
 @Component({
   selector: 'app-person-form',
-  imports: [
+  imports: [AppButton, 
     ReactiveFormsModule,
     MatDialogModule,
     MatFormFieldModule,
@@ -45,164 +46,8 @@ export interface PersonFormResult {
     FieldError,
     InitialsPipe,
   ],
-  template: `
-    <div class="dlg-head">
-      <span class="dlg-icon"><mat-icon>{{ data.kind === 'farmer' ? (editing ? 'edit' : 'person_add') : 'agriculture' }}</mat-icon></span>
-      <div class="dlg-titles">
-        <h2>{{ title | transloco }}</h2>
-        <p class="muted small">{{ (data.kind === 'farmer' ? 'pf.farmerHint' : 'pf.driverHint') | transloco }}</p>
-      </div>
-      <button mat-icon-button type="button" (click)="close()" [attr.aria-label]="'common.cancel' | transloco"><mat-icon>close</mat-icon></button>
-    </div>
-    @if (busy()) {
-      <mat-progress-bar mode="indeterminate" />
-    }
-    <form [formGroup]="form" (ngSubmit)="save(true)">
-      <mat-dialog-content>
-        <!-- live preview card -->
-        <div class="preview">
-          <span class="avatar">{{ (name() || '?') | initials }}</span>
-          <span class="pv-text">
-            <strong>{{ name() || (data.kind === 'farmer' ? 'pf.namePh' : 'pf.driverNamePh') | transloco }}</strong>
-            <small class="muted">
-              @if (data.kind === 'farmer') {
-                {{ village() || ('farmer.village' | transloco) }}
-              }
-              @if (mobile()) {
-                · +91 {{ mobile() }}
-              }
-            </small>
-          </span>
-        </div>
-
-        <div class="fields">
-          <mat-form-field>
-            <mat-label>{{ (data.kind === 'farmer' ? 'pf.farmerName' : 'pf.driverName') | transloco }}</mat-label>
-            <mat-icon matPrefix class="pre">person</mat-icon>
-            <input matInput formControlName="name" maxlength="60" autocomplete="off" cdkFocusInitial />
-            <mat-error><app-field-error [control]="form.controls.name" /></mat-error>
-          </mat-form-field>
-
-          @if (data.kind === 'farmer') {
-            <mat-form-field>
-              <mat-label>{{ 'farmer.village' | transloco }}</mat-label>
-              <mat-icon matPrefix class="pre">location_on</mat-icon>
-              <input matInput formControlName="village" maxlength="60" autocomplete="off" [matAutocomplete]="vAuto" />
-              <mat-autocomplete #vAuto="matAutocomplete">
-                @for (v of villageOptions(); track v) {
-                  <mat-option [value]="v"><mat-icon>location_on</mat-icon>{{ v }}</mat-option>
-                }
-              </mat-autocomplete>
-              <mat-error><app-field-error [control]="form.controls.village" /></mat-error>
-            </mat-form-field>
-          }
-
-          <mat-form-field floatLabel="always">
-            <mat-label>{{ 'auth.mobile' | transloco }}</mat-label>
-            <mat-icon matPrefix class="pre">call</mat-icon>
-            <span matTextPrefix class="cc">+91&nbsp;</span>
-            <input matInput formControlName="mobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="98XXXXXXXX" />
-            <mat-hint>{{ 'pf.mobileHint' | transloco }}</mat-hint>
-            <mat-hint align="end">{{ mobile().length }}/10</mat-hint>
-            <mat-error><app-field-error [control]="form.controls.mobile" kind="mobile" /></mat-error>
-          </mat-form-field>
-        </div>
-
-        @if (dup(); as d) {
-          <div class="dup" role="alert">
-            <mat-icon>warning</mat-icon>
-            <span>{{ 'pf.duplicate' | transloco: { name: d.name, village: d.village } }}</span>
-          </div>
-        }
-      </mat-dialog-content>
-
-      <mat-dialog-actions>
-        <button mat-button type="button" (click)="close()">{{ 'common.cancel' | transloco }}</button>
-        <span class="spacer"></span>
-        @if (!editing) {
-          <button mat-stroked-button type="button" (click)="save(false)" [disabled]="busy()">
-            <mat-icon>add</mat-icon>{{ 'pf.saveAnother' | transloco }}
-          </button>
-        }
-        <button mat-flat-button type="submit" [disabled]="busy()">
-          <mat-icon>check</mat-icon>{{ (dup() ? 'pf.saveAnyway' : editing ? 'common.save' : data.kind === 'farmer' ? 'pf.saveOpen' : 'common.save') | transloco }}
-        </button>
-      </mat-dialog-actions>
-    </form>
-  `,
-  styles: `
-    .dlg-head {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 18px 16px 8px 22px;
-    }
-    .dlg-icon {
-      flex: 0 0 auto;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: var(--app-accent-soft);
-      color: var(--app-accent);
-    }
-    .dlg-titles {
-      flex: 1 1 auto;
-      min-width: 0;
-      h2 {
-        margin: 0;
-        font-size: 20px;
-      }
-      p {
-        margin: 0;
-      }
-    }
-    .preview {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px;
-      margin: 4px 0 16px;
-      border-radius: 14px;
-      background: var(--card-bg);
-      border: 1px dashed var(--card-border);
-    }
-    .pv-text {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-    .fields {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .pre {
-      color: var(--app-muted);
-      margin: 0 4px 0 8px;
-    }
-    .cc {
-      color: var(--app-muted);
-      font-variant-numeric: tabular-nums;
-    }
-    .dup {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: #fff4cc;
-      color: #3a2b00;
-      font-size: 14px;
-    }
-    mat-dialog-actions {
-      padding: 8px 20px 16px;
-    }
-  `,
+  templateUrl: './farmer-form.html',
+  styleUrl: './farmer-form.scss',
 })
 export class PersonForm {
   readonly data = inject<PersonFormData>(MAT_DIALOG_DATA);

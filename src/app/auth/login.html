@@ -1,0 +1,172 @@
+<div class="login">
+  <div class="lang"><app-lang-toggle /></div>
+
+  <section class="hero">
+    <div class="brand">
+      <span class="brand-mark"><mat-icon>agriculture</mat-icon></span>
+      <span class="brand-name">{{ 'auth.brand' | transloco }}</span>
+    </div>
+
+    <div
+      class="slider"
+      role="region"
+      aria-roledescription="carousel"
+      [attr.aria-label]="'auth.slides' | transloco"
+      tabindex="0"
+      [class.paused]="paused()"
+      [style.--slide-ms]="slideMs + 'ms'"
+      [class.tracking]="tracking()"
+      (pointerenter)="$event.pointerType === 'mouse' && hover.set(true)"
+      (pointermove)="tiltMove($event)"
+      (pointerleave)="hover.set(false); tiltReset()"
+      (focusin)="focusIn.set(isKeyboardFocus($event))"
+      (focusout)="focusIn.set(false)"
+      (keydown.arrowleft)="prev()"
+      (keydown.arrowright)="next()"
+      (touchstart)="touchStart($event)"
+      (touchend)="touchEnd($event)"
+    >
+      <div class="stage">
+      <div class="tilt" [style.--rx]="rx() + 'deg'" [style.--ry]="ry() + 'deg'">
+      <div class="frame">
+        @for (s of slides; track s.img; let i = $index) {
+          <article
+            class="slide"
+            role="group"
+            aria-roledescription="slide"
+            [attr.aria-label]="i + 1 + ' / ' + slides.length"
+            [attr.aria-hidden]="i !== idx()"
+            [class.active]="i === idx()"
+            [style.--a1]="s.a1"
+            [style.--a2]="s.a2"
+          >
+            <div class="media">
+              <img [src]="s.img" [style.object-position]="s.focus" alt="" draggable="false" [attr.loading]="i === 0 ? 'eager' : 'lazy'" />
+            </div>
+            <div class="panel">
+              <span class="big-num" aria-hidden="true">0{{ i + 1 }}</span>
+              <span class="num anim">0{{ i + 1 }} <i></i> 0{{ slides.length }}</span>
+              <h2 class="anim">{{ s.title | transloco }}</h2>
+              <p class="anim">{{ s.text | transloco }}</p>
+              <span class="chip anim"><mat-icon>{{ s.icon }}</mat-icon>{{ s.chip | transloco }}</span>
+            </div>
+          </article>
+        }
+      </div>
+
+      </div>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="arrow" (click)="prev()" [attr.aria-label]="'auth.prevSlide' | transloco">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <div class="dots">
+          @for (s of slides; track s.img; let i = $index) {
+            <button
+              type="button"
+              class="dot"
+              [class.on]="i === idx()"
+              [attr.aria-current]="i === idx()"
+              [attr.aria-label]="'auth.goSlide' | transloco: { n: i + 1 }"
+              (click)="go(i)"
+            >
+              <span class="pill">
+                @if (i === idx()) {
+                  <span class="fill" (animationend)="next()"></span>
+                }
+              </span>
+            </button>
+          }
+        </div>
+        <button type="button" class="arrow" (click)="next()" [attr.aria-label]="'auth.nextSlide' | transloco">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane">
+    <form class="login-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="farmer" aria-hidden="true"><img src="login/farmer.svg" alt="" draggable="false" /></div>
+      <header>
+        <p class="muted">{{ 'auth.loginHint' | transloco }}</p>
+      </header>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'auth.username' | transloco }}</mat-label>
+        <mat-icon matPrefix>person_outline</mat-icon>
+        <input
+          matInput
+          formControlName="username"
+          autocomplete="username"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="next"
+        />
+        <mat-error><app-field-error [control]="form.controls.username" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'auth.password' | transloco }}</mat-label>
+        <mat-icon matPrefix>lock_outline</mat-icon>
+        <input
+          matInput
+          formControlName="password"
+          [type]="show() ? 'text' : 'password'"
+          autocomplete="current-password"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="go"
+          (keydown)="caps($event)"
+          (keyup)="caps($event)"
+          (blur)="capsOn.set(false)"
+        />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          class="eye"
+          (click)="show.set(!show())"
+          [attr.aria-label]="'auth.showPassword' | transloco"
+          [attr.aria-pressed]="show()"
+        >
+          <mat-icon>{{ show() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        @if (capsOn()) {
+          <mat-hint class="caps">{{ 'auth.capsLock' | transloco }}</mat-hint>
+        }
+        <mat-error><app-field-error [control]="form.controls.password" /></mat-error>
+      </mat-form-field>
+
+      @if (error()) {
+        <div class="alert" role="alert">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ 'auth.err.' + error() | transloco }}</span>
+        </div>
+      }
+
+      <button app-btn class="submit" type="submit" [disabled]="busy()">
+        @if (busy()) {
+          <mat-spinner diameter="22" />
+        } @else {
+          <span class="submit-label">{{ 'auth.login' | transloco }}<mat-icon>arrow_forward</mat-icon></span>
+        }
+      </button>
+
+      <div class="help">
+        <mat-icon>help_outline</mat-icon>
+        <p>{{ 'auth.forgotHint' | transloco }}</p>
+      </div>
+
+      <a class="setup-link" routerLink="/setup">
+        <mat-icon>admin_panel_settings</mat-icon>
+        {{ 'setup.link' | transloco }}
+      </a>
+
+      <p class="secure"><mat-icon>verified_user</mat-icon>{{ 'auth.secure' | transloco }}</p>
+    </form>
+  </section>
+</div>

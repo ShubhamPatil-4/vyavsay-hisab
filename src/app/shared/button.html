@@ -1,0 +1,9 @@
+@if (loading()) {
+  <mat-spinner class="spin" diameter="18" />
+} @else if (icon()) {
+  <mat-icon class="ico">{{ icon() }}</mat-icon>
+}
+<span class="lbl"><ng-content /></span>
+@if (iconEnd()) {
+  <mat-icon class="ico end">{{ iconEnd() }}</mat-icon>
+}

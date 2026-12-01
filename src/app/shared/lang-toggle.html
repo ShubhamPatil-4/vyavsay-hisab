@@ -1,0 +1,10 @@
+<mat-button-toggle-group
+  class="lang-toggle"
+  [value]="lang.lang()"
+  (change)="lang.set($event.value)"
+  hideSingleSelectionIndicator
+  aria-label="Language / भाषा"
+>
+  <mat-button-toggle value="mr" lang="mr">मराठी</mat-button-toggle>
+  <mat-button-toggle value="en" lang="en">EN</mat-button-toggle>
+</mat-button-toggle-group>

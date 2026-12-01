@@ -1,0 +1,202 @@
+<div class="farm">
+  <!-- ============ Banner ============ -->
+  <header class="banner">
+    <button mat-icon-button type="button" class="back" (click)="cancel()" [attr.aria-label]="'common.back' | transloco">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="b-text">
+      <h1>{{ 'farmer.add' | transloco }}</h1>
+      <p>{{ 'fn.subtitle' | transloco }}</p>
+      <ol class="track">
+        <li [class.done]="farmerDone()"><span class="dot">@if (farmerDone()) {<mat-icon>check</mat-icon>} @else {1}</span>{{ 'fn.s1' | transloco }}</li>
+        <li class="line" aria-hidden="true"></li>
+        <li [class.done]="plotDone()"><span class="dot">@if (plotDone()) {<mat-icon>check</mat-icon>} @else {2}</span>{{ 'fn.s2' | transloco }}</li>
+        <li class="line" aria-hidden="true"></li>
+        <li class="next"><span class="dot"><mat-icon>water_drop</mat-icon></span>{{ 'fn.s3' | transloco }}</li>
+      </ol>
+    </div>
+    <img class="b-farmer" src="login/farmer.svg" alt="" aria-hidden="true" />
+  </header>
+  @if (busy()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <form class="layout" (ngSubmit)="save(true)" novalidate>
+    <div class="steps">
+      <!-- ============ 1. Farmer ============ -->
+      <section class="card step" [formGroup]="farmer">
+        <header class="step-head">
+          <span class="tile t-green"><mat-icon>person</mat-icon></span>
+          <div>
+            <h2><span class="n">1</span>{{ 'fn.s1' | transloco }}</h2>
+            <p class="muted small">{{ 'pf.farmerHint' | transloco }}</p>
+          </div>
+        </header>
+
+        <div class="fields">
+          <mat-form-field class="full">
+            <mat-label>{{ 'pf.farmerName' | transloco }}</mat-label>
+            <mat-icon matPrefix class="pre">badge</mat-icon>
+            <input matInput formControlName="name" maxlength="60" autocomplete="off" enterkeyhint="next" />
+            <mat-error><app-field-error [control]="farmer.controls.name" /></mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'farmer.village' | transloco }}</mat-label>
+            <mat-icon matPrefix class="pre">holiday_village</mat-icon>
+            <input matInput formControlName="village" maxlength="60" autocomplete="off" enterkeyhint="next" />
+            <mat-error><app-field-error [control]="farmer.controls.village" /></mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'auth.mobile' | transloco }} ({{ 'common.optional' | transloco }})</mat-label>
+            <mat-icon matPrefix class="pre">call</mat-icon>
+            <span matTextPrefix class="cc">+91&nbsp;</span>
+            <input matInput formControlName="mobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="off" enterkeyhint="next" />
+            <mat-hint>{{ 'fn.mobileHint' | transloco }}</mat-hint>
+            <mat-hint align="end">{{ mobile().length }}/10</mat-hint>
+            <mat-error><app-field-error [control]="farmer.controls.mobile" kind="mobile" /></mat-error>
+          </mat-form-field>
+        </div>
+
+        @if (dup(); as d) {
+          <div class="dup" role="alert">
+            <mat-icon>warning</mat-icon>
+            <span>{{ 'pf.duplicate' | transloco: { name: d.name, village: d.village } }}</span>
+          </div>
+        }
+      </section>
+
+      <!-- ============ 2. First plot ============ -->
+      <section class="card step" [formGroup]="plot">
+        <header class="step-head">
+          <img class="tile-img" src="img/field.svg" alt="" aria-hidden="true" />
+          <div>
+            <h2><span class="n">2</span>{{ 'fn.s2' | transloco }}</h2>
+            <p class="muted small">{{ 'fn.s2Hint' | transloco }}</p>
+          </div>
+        </header>
+
+        <div class="fields">
+          <mat-form-field class="full">
+            <mat-label>{{ 'plot.name' | transloco }}</mat-label>
+            <mat-icon matPrefix class="pre">grass</mat-icon>
+            <input matInput formControlName="name" maxlength="40" autocomplete="off" [placeholder]="'fn.plotPh' | transloco" />
+            <mat-error><app-field-error [control]="plot.controls.name" /></mat-error>
+          </mat-form-field>
+        </div>
+
+        <!-- How do you know the area? -->
+        <div class="q">{{ 'fn.areaQ' | transloco }}</div>
+        <div class="modes" role="radiogroup" [attr.aria-label]="'fn.areaQ' | transloco">
+          <button type="button" role="radio" class="mode" [class.on]="mode() === 'plants'" [attr.aria-checked]="mode() === 'plants'" (click)="setMode('plants')">
+            <span class="m-ico">🌳</span>
+            <span class="m-text">
+              <strong>{{ 'fn.byPlants' | transloco }}</strong>
+              <small>{{ 'fn.byPlantsHint' | transloco }}</small>
+            </span>
+            <mat-icon class="m-tick">{{ mode() === 'plants' ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
+          </button>
+          <button type="button" role="radio" class="mode" [class.on]="mode() === 'direct'" [attr.aria-checked]="mode() === 'direct'" (click)="setMode('direct')">
+            <span class="m-ico">📐</span>
+            <span class="m-text">
+              <strong>{{ 'fn.direct' | transloco }}</strong>
+              <small>{{ 'fn.directHint' | transloco }}</small>
+            </span>
+            <mat-icon class="m-tick">{{ mode() === 'direct' ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
+          </button>
+        </div>
+
+        <div class="area">
+          @if (mode() === 'plants') {
+            <div class="fields three">
+              <mat-form-field>
+                <mat-label>{{ 'plot.plants' | transloco }}</mat-label>
+                <mat-icon matPrefix class="pre">park</mat-icon>
+                <input matInput formControlName="plants" type="number" inputmode="numeric" min="0" />
+              </mat-form-field>
+              <mat-form-field>
+                <mat-label>{{ 'fn.rowFt' | transloco }}</mat-label>
+                <mat-icon matPrefix class="pre">swap_horiz</mat-icon>
+                <input matInput formControlName="rowFt" type="number" inputmode="decimal" min="0" />
+                <span matTextSuffix class="unit">{{ 'plot.ft' | transloco }}</span>
+              </mat-form-field>
+              <mat-form-field>
+                <mat-label>{{ 'fn.plantFt' | transloco }}</mat-label>
+                <mat-icon matPrefix class="pre">straighten</mat-icon>
+                <input matInput formControlName="plantFt" type="number" inputmode="decimal" min="0" />
+                <span matTextSuffix class="unit">{{ 'plot.ft' | transloco }}</span>
+              </mat-form-field>
+            </div>
+          } @else {
+            <div class="fields">
+              <mat-form-field>
+                <mat-label>{{ 'plot.guntha' | transloco }}</mat-label>
+                <mat-icon matPrefix class="pre">square_foot</mat-icon>
+                <input matInput formControlName="gunthaDirect" type="number" inputmode="decimal" min="0" />
+              </mat-form-field>
+            </div>
+          }
+        </div>
+
+        @if (plotError()) {
+          <p class="form-error" role="alert"><mat-icon>error_outline</mat-icon>{{ plotError()! | transloco }}</p>
+        }
+      </section>
+    </div>
+
+    <!-- ============ Summary ============ -->
+    <aside class="card summary">
+      <div class="s-head">
+        <mat-icon>receipt_long</mat-icon>
+        <h2>{{ 'fn.summary' | transloco }}</h2>
+      </div>
+      <div class="s-body">
+        <div class="who">
+          <span class="avatar">
+            @if (name()) {
+              {{ name() | initials }}
+            } @else {
+              <mat-icon>person</mat-icon>
+            }
+          </span>
+          <span class="who-text">
+            <strong [class.muted]="!name()">{{ name() || ('pf.namePh' | transloco) }}</strong>
+            <small class="muted">
+              <mat-icon>location_on</mat-icon>{{ village() || ('farmer.village' | transloco) }}
+              @if (mobile()) {
+                · +91 {{ mobile() }}
+              }
+            </small>
+          </span>
+        </div>
+
+        <div class="plot-line">
+          <mat-icon>grass</mat-icon>
+          <span [class.muted]="!pv().name">{{ pv().name || ('plot.name' | transloco) }}</span>
+        </div>
+
+        <div class="totals">
+          <div class="tot g">
+            <small>{{ 'plot.guntha' | transloco }}</small>
+            <b>{{ calc().guntha | guntha }}</b>
+            <small>{{ calc().acre | guntha }} {{ 'fn.acre' | transloco }}</small>
+          </div>
+          <div class="tot a">
+            <small>{{ 'calc.amount' | transloco }}</small>
+            <b>{{ calc().amount | inr }}</b>
+            <small>{{ 'fn.perSpray' | transloco }}</small>
+          </div>
+        </div>
+
+        <div class="btns">
+          <button app-btn class="big go" type="submit" [disabled]="busy()">
+            <mat-icon>water_drop</mat-icon>{{ (dup() ? 'pf.saveAnyway' : 'fn.saveSpray') | transloco }}
+          </button>
+          <button app-btn="outline" class="big only" type="button" (click)="save(false)" [disabled]="busy()">
+            <mat-icon>check</mat-icon>{{ 'fn.saveOnly' | transloco }}
+          </button>
+          <button app-btn="text" type="button" class="cancel" (click)="cancel()">{{ 'common.cancel' | transloco }}</button>
+        </div>
+      </div>
+    </aside>
+  </form>
+</div>

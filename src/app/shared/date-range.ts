@@ -36,71 +36,8 @@ export function presetRange(p: RangePreset, today = todayStr()): { from: string;
 @Component({
   selector: 'app-date-range',
   imports: [MatFormFieldModule, MatInputModule, MatDatepickerModule, MatChipsModule, MatIconModule, MatButtonModule, TranslocoPipe],
-  template: `
-    <div class="dr" [class.with-presets]="presets()">
-      @if (presets()) {
-        <mat-chip-listbox class="presets" [attr.aria-label]="'range.presets' | transloco" hideSingleSelectionIndicator>
-          @for (p of presetList; track p) {
-            <mat-chip-option [selected]="activePreset() === p" (click)="applyPreset(p)">{{ 'range.' + p | transloco }}</mat-chip-option>
-          }
-        </mat-chip-listbox>
-      }
-      <mat-form-field class="field">
-        <mat-label>{{ 'range.label' | transloco }}</mat-label>
-        <mat-date-range-input [rangePicker]="picker" [max]="maxDate()">
-          <input matStartDate [value]="start()" (dateChange)="onStart($event.value)" [placeholder]="'common.from' | transloco" />
-          <input matEndDate [value]="end()" (dateChange)="onEnd($event.value)" [placeholder]="'common.to' | transloco" />
-        </mat-date-range-input>
-        <mat-icon matPrefix class="cal">calendar_month</mat-icon>
-        @if (from() || to()) {
-          <button mat-icon-button matSuffix type="button" (click)="clear()" [attr.aria-label]="'range.clear' | transloco" class="clear">
-            <mat-icon>close</mat-icon>
-          </button>
-        }
-        <mat-datepicker-toggle matIconSuffix [for]="picker" [attr.aria-label]="'range.open' | transloco" />
-        <mat-date-range-picker #picker [touchUi]="screen.isPhone()" />
-        <mat-hint>DD/MM/YYYY – DD/MM/YYYY</mat-hint>
-      </mat-form-field>
-    </div>
-  `,
-  styles: `
-    :host {
-      display: block;
-      min-width: 0;
-    }
-    .dr {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-width: 0;
-    }
-    .field {
-      width: 100%;
-      min-width: 0;
-    }
-    .cal {
-      color: var(--app-accent);
-      margin: 0 4px 0 8px;
-    }
-    .clear {
-      --mat-icon-button-icon-size: 18px;
-    }
-    @media (max-width: 599.98px) {
-      /* narrow phones: drop the leading icon so the dates + buttons fit on one line */
-      .cal {
-        display: none;
-      }
-      ::ng-deep .mat-date-range-input {
-        font-size: 15px;
-      }
-    }
-    .presets {
-      ::ng-deep .mdc-evolution-chip-set__chips {
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-    }
-  `,
+  templateUrl: './date-range.html',
+  styleUrl: './date-range.scss',
 })
 export class DateRange {
   readonly screen = inject(ScreenService);

@@ -8,7 +8,7 @@ export type ErrKind = 'mobile' | 'username' | 'password' | 'number' | 'text';
 @Component({
   selector: 'app-field-error',
   imports: [TranslocoPipe],
-  template: `{{ key | transloco: params }}`,
+  templateUrl: './field-error.html',
 })
 export class FieldError {
   readonly control = input.required<AbstractControl>();

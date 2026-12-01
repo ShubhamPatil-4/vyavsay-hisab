@@ -24,7 +24,7 @@ export class ThemeService {
     const root = document.documentElement;
     root.classList.toggle('dark-theme', t === 'dark');
     root.style.colorScheme = t;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#111418' : '#ffffff');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#111511' : '#2e7d32');
   }
 
   set(t: Theme): void {

@@ -1,0 +1,240 @@
+.pay {
+  --tone: var(--app-got);
+  --tone-soft: var(--app-got-soft);
+  &.out {
+    --tone: #6b3fa0;
+    --tone-soft: #efe7f8;
+  }
+}
+:host-context(html.dark-theme) .pay.out {
+  --tone: #c9a7f0;
+  --tone-soft: #2c2238;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 14px 10px 22px;
+}
+.h-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--tone-soft);
+  color: var(--tone);
+}
+.h-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  h2 {
+    margin: 0;
+    font-size: 21px;
+    color: var(--tone);
+  }
+  p {
+    margin: 2px 0 0;
+  }
+}
+
+mat-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 8px !important;
+}
+mat-form-field {
+  width: 100%;
+}
+.pre {
+  color: var(--app-muted);
+  margin: 0 4px 0 8px;
+}
+
+/* Type switch: two big buttons */
+.types {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.type {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+  &:hover {
+    border-color: var(--app-muted);
+  }
+  &.t-in.on {
+    background: var(--app-got-soft);
+    border-color: var(--app-got);
+    color: var(--app-got);
+  }
+  &.t-out.on {
+    background: var(--tone-soft);
+    border-color: var(--tone);
+    color: var(--tone);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--app-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Person card with pending balance */
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--tone-soft);
+}
+.p-text {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  strong {
+    font-size: 17px;
+    overflow-wrap: anywhere;
+  }
+  small {
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+.fill {
+  flex: none;
+  border-color: var(--tone) !important;
+  color: var(--tone) !important;
+  border-radius: 12px !important;
+}
+
+/* Big amount */
+.amount {
+  --mat-form-field-container-text-size: 26px;
+  --mat-form-field-container-text-line-height: 34px;
+  --mat-form-field-outlined-focus-outline-color: var(--tone);
+  --mat-form-field-outlined-focus-label-text-color: var(--tone);
+  input {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .rs {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--tone);
+  }
+}
+
+/* Mode chips */
+.label {
+  margin: 2px 0 -8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--app-muted);
+}
+.modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.mode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1.5px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+  &.on {
+    border-color: var(--tone);
+    background: var(--tone-soft);
+    color: var(--tone);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--app-primary);
+    outline-offset: 2px;
+  }
+}
+
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 14px;
+  align-items: start;
+  margin-top: 4px;
+}
+.form-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+mat-dialog-actions {
+  gap: 8px;
+  padding: 8px 20px 18px !important;
+}
+.spacer {
+  flex: 1 1 auto;
+}
+.save {
+  min-height: 48px;
+  padding: 0 22px !important;
+  border-radius: 14px !important;
+  background: var(--tone) !important;
+  color: #fff !important;
+  font-weight: 700;
+}
+:host-context(html.dark-theme) .save {
+  color: #14101a !important;
+}
+
+@media (max-width: 599.98px) {
+  .row2 {
+    grid-template-columns: 1fr;
+  }
+  .modes {
+    gap: 6px;
+  }
+  mat-dialog-actions {
+    .spacer {
+      display: none;
+    }
+    .save {
+      flex: 1 1 100%;
+      order: -1;
+    }
+    button:not(.save) {
+      flex: 1 1 0;
+    }
+  }
+}

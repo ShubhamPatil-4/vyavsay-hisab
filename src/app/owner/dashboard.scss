@@ -49,85 +49,50 @@
   }
 }
 
-.period-box {
+.loader {
+  height: 4px;
+  margin: 0 0 8px;
+}
+
+/* Main actions: Add farmer / Add spray */
+.actions {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 10px;
+  .act {
+    min-height: 48px;
+    border-radius: 14px;
+    padding: 0 20px;
+  }
+}
+
+/* "Overview" title + period switch */
+.sum-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 24px 0 8px;
+  h2 {
+    margin: 0;
+    font-size: 18px;
+  }
 }
 
 .period {
-  flex-wrap: wrap;
   max-width: 100%;
   background: var(--rail-bg);
   box-shadow: var(--card-shadow);
-  mat-icon {
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
-    vertical-align: middle;
-  }
-}
-
-.range-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--app-muted);
-  mat-icon {
-    font-size: 16px;
-    width: 16px;
-    height: 16px;
-  }
-}
-
-/* Custom date range panel: presets + calendar field */
-.custom-panel {
-  margin-top: 12px;
-  padding: 14px 16px 10px;
-  ::ng-deep .dr.with-presets {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px 16px;
-  }
-  ::ng-deep .dr .field {
-    width: 360px;
-    max-width: 100%;
-    flex: 0 1 360px;
-  }
-}
-
-.custom-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  margin-bottom: 10px;
-  mat-icon {
-    color: var(--app-accent);
-  }
 }
 
 @media (max-width: 599.98px) {
-  .custom-panel ::ng-deep .dr .field {
-    flex: 1 1 100%;
+  .actions {
     width: 100%;
-  }
-}
-
-.loader {
-  height: 4px;
-  margin: 10px 0 6px;
-}
-
-@media (max-width: 599.98px) {
-  .period-box {
-    align-items: stretch;
-    width: 100%;
+    .act {
+      flex: 1 1 0;
+      padding: 0 12px;
+    }
   }
   .period {
     width: 100%;
@@ -140,22 +105,16 @@
 /* ---------- Two-column main area ---------- */
 .main-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   gap: 18px;
   align-items: start;
+  margin-top: 18px;
 }
 
-@media (max-width: 1199.98px) {
+@media (max-width: 1023.98px) {
   .main-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.col {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  min-width: 0;
 }
 
 .panel {
@@ -178,7 +137,7 @@
   p {
     margin: 2px 0 0;
   }
-  a[mat-button] {
+  a[app-btn] {
     flex: 0 0 auto;
   }
 }
@@ -276,70 +235,11 @@
   p {
     margin: 0;
   }
-}
-
-/* ---------- Collection ---------- */
-.collect-num {
-  font-size: 36px;
-  font-weight: 700;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.meter {
-  height: 10px;
-  border-radius: 999px;
-  background: var(--app-gave-soft);
-  overflow: hidden;
-  margin: 12px 0 10px;
-  span {
-    display: block;
-    height: 100%;
-    border-radius: 999px;
-    background: var(--app-got);
-    transition: width 0.4s ease;
+  &.neutral mat-icon {
+    color: var(--app-muted);
   }
 }
 
-.collect-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 14px;
-  > span {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  b {
-    margin-left: auto;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex: 0 0 auto;
-}
-.got-dot {
-  background: var(--app-got);
-}
-.due-dot {
-  background: var(--app-gave-soft);
-  border: 2px solid var(--app-gave);
-}
-
-/* ---------- Quick actions ---------- */
-.quick {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-  gap: 6px;
-  margin: 0 -6px;
-}
-
-.qitem,
 .ritem {
   display: flex;
   align-items: center;
@@ -364,7 +264,6 @@
   }
 }
 
-.qtext,
 .rtext {
   display: flex;
   flex-direction: column;
@@ -378,10 +277,6 @@
     line-height: 1.35;
     overflow-wrap: anywhere;
   }
-}
-
-.qarrow {
-  color: var(--app-muted);
 }
 
 /* ---------- Recent activity ---------- */

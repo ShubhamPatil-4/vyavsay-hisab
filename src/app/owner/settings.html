@@ -1,0 +1,50 @@
+<app-page-shell [title]="'nav.settings' | transloco">
+  <form class="card section" [formGroup]="ratesForm" (ngSubmit)="saveRates()">
+    <h2>{{ 'settings.rates' | transloco }}</h2>
+    <p class="muted small">{{ 'settings.ratesHint' | transloco }}</p>
+    <div class="form-grid">
+      @for (f of rateFields; track f.key) {
+        <mat-form-field>
+          <mat-label>{{ 'settings.r.' + f.key | transloco }}</mat-label>
+          <input matInput type="number" [attr.inputmode]="f.decimal ? 'decimal' : 'numeric'" [formControlName]="f.key" [min]="f.min" [step]="f.step" />
+          <mat-hint>{{ 'settings.default' | transloco }}: {{ defaults[f.key] }}</mat-hint>
+          <mat-error><app-field-error [control]="ratesForm.controls[f.key]" /></mat-error>
+        </mat-form-field>
+      }
+    </div>
+    <div class="actions"><button app-btn type="submit" [disabled]="busy()">{{ 'common.save' | transloco }}</button></div>
+  </form>
+
+  <form class="card section" [formGroup]="appForm" (ngSubmit)="saveApp()">
+    <h2>{{ 'settings.business' | transloco }}</h2>
+    <div class="form-grid">
+      <mat-form-field>
+        <mat-label>{{ 'settings.businessName' | transloco }}</mat-label>
+        <input matInput formControlName="businessName" maxlength="60" />
+        <mat-error><app-field-error [control]="appForm.controls.businessName" /></mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ 'settings.ownerMobile' | transloco }}</mat-label>
+        <input matInput formControlName="ownerMobile" type="tel" inputmode="numeric" maxlength="10" />
+        <mat-error><app-field-error [control]="appForm.controls.ownerMobile" kind="mobile" /></mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ 'settings.upiId' | transloco }}</mat-label>
+        <input matInput formControlName="upiId" maxlength="60" autocapitalize="none" placeholder="name@bank" />
+        <mat-error><app-field-error [control]="appForm.controls.upiId" /></mat-error>
+      </mat-form-field>
+    </div>
+    <div class="actions"><button app-btn type="submit" [disabled]="busy()">{{ 'common.save' | transloco }}</button></div>
+  </form>
+
+  <div class="card section">
+    <h2>{{ 'settings.backup' | transloco }}</h2>
+    <p class="muted small">{{ 'settings.backupHint' | transloco }}</p>
+    @if (backingUp()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    <div class="actions">
+      <button app-btn (click)="backup()" [disabled]="backingUp()"><mat-icon>download</mat-icon>{{ 'settings.backupBtn' | transloco }}</button>
+    </div>
+  </div>
+</app-page-shell>

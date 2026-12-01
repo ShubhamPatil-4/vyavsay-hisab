@@ -12,44 +12,8 @@ import { CalcResultCards } from './calc-result';
 @Component({
   selector: 'app-calculator',
   imports: [FormsModule, MatFormFieldModule, MatInputModule, MatButtonToggleModule, TranslocoPipe, PageShell, CalcResultCards],
-  template: `
-    <app-page-shell [title]="'calc.title' | transloco">
-      <div class="card">
-        <mat-button-toggle-group [value]="mode()" (change)="mode.set($event.value)" class="mode">
-          <mat-button-toggle value="plants">{{ 'calc.byPlants' | transloco }}</mat-button-toggle>
-          <mat-button-toggle value="guntha">{{ 'calc.byGuntha' | transloco }}</mat-button-toggle>
-        </mat-button-toggle-group>
-        <div class="form-grid">
-          @if (mode() === 'plants') {
-            <mat-form-field>
-              <mat-label>{{ 'plot.plants' | transloco }}</mat-label>
-              <input matInput type="number" inputmode="numeric" min="0" [ngModel]="plants()" (ngModelChange)="plants.set(pos($event))" />
-            </mat-form-field>
-            <mat-form-field>
-              <mat-label>{{ 'plot.rowFt' | transloco }}</mat-label>
-              <input matInput type="number" inputmode="decimal" min="0" [ngModel]="rowFt()" (ngModelChange)="rowFt.set(pos($event))" />
-            </mat-form-field>
-            <mat-form-field>
-              <mat-label>{{ 'plot.plantFt' | transloco }}</mat-label>
-              <input matInput type="number" inputmode="decimal" min="0" [ngModel]="plantFt()" (ngModelChange)="plantFt.set(pos($event))" />
-            </mat-form-field>
-          } @else {
-            <mat-form-field>
-              <mat-label>{{ 'plot.guntha' | transloco }}</mat-label>
-              <input matInput type="number" inputmode="decimal" min="0" [ngModel]="guntha()" (ngModelChange)="guntha.set(pos($event))" />
-            </mat-form-field>
-          }
-        </div>
-      </div>
-      <app-calc-result [result]="result()" [showFormula]="true" />
-    </app-page-shell>
-  `,
-  styles: `
-    .mode {
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-  `,
+  templateUrl: './calculator.html',
+  styleUrl: './calculator.scss',
 })
 export class Calculator {
   private calc = inject(CalcService);

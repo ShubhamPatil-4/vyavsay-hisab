@@ -4,7 +4,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { CalcService } from '../core/calc.service';
 import { Doc, Plot } from '../core/models';
@@ -13,6 +12,7 @@ import { RatesService } from '../core/rates.service';
 import { FieldError } from '../shared/field-error';
 import { GunthaPipe, InrPipe } from '../shared/pipes';
 import { UiService } from '../shared/ui.service';
+import { AppButton } from '../shared/button';
 
 export interface PlotFormData {
   farmerId: string;
@@ -21,59 +21,9 @@ export interface PlotFormData {
 
 @Component({
   selector: 'app-plot-form',
-  imports: [ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule, TranslocoPipe, FieldError, GunthaPipe, InrPipe],
-  template: `
-    <h2 mat-dialog-title>{{ (data.plot ? 'plot.edit' : 'plot.add') | transloco }}</h2>
-    <form [formGroup]="form" (ngSubmit)="save()">
-      <mat-dialog-content>
-        <div class="form-grid">
-          <mat-form-field class="full">
-            <mat-label>{{ 'plot.name' | transloco }}</mat-label>
-            <input matInput formControlName="name" maxlength="40" />
-            <mat-error><app-field-error [control]="form.controls.name" /></mat-error>
-          </mat-form-field>
-          <mat-form-field>
-            <mat-label>{{ 'plot.plants' | transloco }}</mat-label>
-            <input matInput formControlName="plants" type="number" inputmode="numeric" min="0" />
-            <mat-error><app-field-error [control]="form.controls.plants" /></mat-error>
-          </mat-form-field>
-          <mat-form-field>
-            <mat-label>{{ 'plot.rowFt' | transloco }}</mat-label>
-            <input matInput formControlName="rowFt" type="number" inputmode="decimal" min="0" />
-            <mat-error><app-field-error [control]="form.controls.rowFt" /></mat-error>
-          </mat-form-field>
-          <mat-form-field>
-            <mat-label>{{ 'plot.plantFt' | transloco }}</mat-label>
-            <input matInput formControlName="plantFt" type="number" inputmode="decimal" min="0" />
-            <mat-error><app-field-error [control]="form.controls.plantFt" /></mat-error>
-          </mat-form-field>
-          <mat-form-field>
-            <mat-label>{{ 'plot.gunthaDirect' | transloco }}</mat-label>
-            <input matInput formControlName="gunthaDirect" type="number" inputmode="decimal" min="0" />
-            <mat-hint>{{ 'plot.gunthaDirectHint' | transloco }}</mat-hint>
-            <mat-error><app-field-error [control]="form.controls.gunthaDirect" /></mat-error>
-          </mat-form-field>
-        </div>
-        <p class="live">
-          {{ 'plot.guntha' | transloco }}: <strong>{{ calc().guntha | guntha }}</strong> ·
-          {{ 'calc.amount' | transloco }}: <strong>{{ calc().amount | inr }}</strong>
-        </p>
-        @if (noArea()) {
-          <p class="form-error">{{ 'plot.needArea' | transloco }}</p>
-        }
-      </mat-dialog-content>
-      <mat-dialog-actions align="end">
-        <button mat-button type="button" mat-dialog-close>{{ 'common.cancel' | transloco }}</button>
-        <button mat-flat-button type="submit" [disabled]="busy()">{{ 'common.save' | transloco }}</button>
-      </mat-dialog-actions>
-    </form>
-  `,
-  styles: `
-    .live {
-      font-size: 16px;
-      margin-top: 8px;
-    }
-  `,
+  imports: [AppButton, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, TranslocoPipe, FieldError, GunthaPipe, InrPipe],
+  templateUrl: './plot-form.html',
+  styleUrl: './plot-form.scss',
 })
 export class PlotForm {
   readonly data = inject<PlotFormData>(MAT_DIALOG_DATA);

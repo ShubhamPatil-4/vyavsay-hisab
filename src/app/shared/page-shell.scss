@@ -1,0 +1,32 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.page-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.titles {
+  flex: 1 1 200px;
+  min-width: 0;
+  h1 {
+    margin: 0;
+  }
+  p {
+    margin: 0;
+  }
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  &:empty {
+    display: none;
+  }
+}
+.page-loader {
+  margin-bottom: 8px;
+}

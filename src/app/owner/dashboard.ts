@@ -9,18 +9,17 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { AuthService } from '../core/auth.service';
 import { BalanceService, Totals } from '../core/balance.service';
 import { DbService, limit, orderBy, where } from '../core/db.service';
-import { addDays, monthEnd, monthStart, todayStr } from '../core/date.util';
+import { monthEnd, monthStart, todayStr } from '../core/date.util';
 import { Doc, Payment, Plot, Spray } from '../core/models';
 import { PeopleService } from '../core/people.service';
 import { RatesService } from '../core/rates.service';
 import { SprayService } from '../core/spray.service';
-import { DateRange } from '../shared/date-range';
 import { GunthaPipe, InitialsPipe, InrPipe, ShortDatePipe } from '../shared/pipes';
 import { UiService } from '../shared/ui.service';
-import { MonthChart, MonthPoint } from './month-chart';
 import { KpiCard, KpiGrid } from '../shared/kpi';
+import { AppButton } from '../shared/button';
 
-type Period = 'today' | 'month' | 'season' | 'custom';
+type Period = 'today' | 'month' | 'season';
 
 interface DueItem {
   key: string;
@@ -46,11 +45,10 @@ interface Activity {
 }
 
 const EMPTY: Totals = { sprays: 0, guntha: 0, amount: 0, driverAmount: 0, profit: 0, received: 0, paidDrivers: 0 };
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 @Component({
   selector: 'app-dashboard',
-  imports: [
+  imports: [AppButton, 
     RouterLink,
     MatButtonModule,
     MatButtonToggleModule,
@@ -58,12 +56,10 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
     MatProgressBarModule,
     MatTooltipModule,
     TranslocoPipe,
-    DateRange,
     GunthaPipe,
     InrPipe,
     ShortDatePipe,
     InitialsPipe,
-    MonthChart,
     KpiCard,
     KpiGrid,
   ],
@@ -80,25 +76,12 @@ export class Dashboard implements OnInit {
   private ui = inject(UiService);
   private router = inject(Router);
 
-  /** Quick actions — the owner's daily tasks are 1 tap from Home. */
-  readonly quick = [
-    { path: '/owner/spray/new', icon: 'water_drop', color: 'red', title: 'quick.addSpray', desc: 'quick.addSprayDesc' },
-    { path: '/owner/payments', icon: 'payments', color: 'green', title: 'quick.payments', desc: 'quick.paymentsDesc' },
-    { path: '/owner/farmers', icon: 'groups', color: 'blue', title: 'quick.farmers', desc: 'quick.farmersDesc' },
-    { path: '/owner/sprays', icon: 'event_note', color: 'teal', title: 'quick.sprays', desc: 'quick.spraysDesc' },
-    { path: '/owner/drivers', icon: 'agriculture', color: 'purple', title: 'quick.drivers', desc: 'quick.driversDesc' },
-    { path: '/owner/reports', icon: 'bar_chart', color: 'orange', title: 'quick.reports', desc: 'quick.reportsDesc' },
-    { path: '/owner/calculator', icon: 'calculate', color: 'blue', title: 'quick.calculator', desc: 'quick.calculatorDesc' },
-  ];
-
   readonly today = todayStr();
   readonly period = signal<Period>('month');
-  readonly from = signal(monthStart());
-  readonly to = signal(monthEnd());
   readonly totals = signal<Totals>(EMPTY);
-  readonly pending = signal({ fromFarmers: 0, toDrivers: 0 });
+  /** Still to collect from farmers, all seasons. */
+  readonly pending = signal(0);
   readonly due = signal<DueItem[]>([]);
-  readonly months = signal<MonthPoint[]>([]);
   readonly recent = signal<Activity[]>([]);
   readonly loading = signal(false);
 
@@ -106,11 +89,10 @@ export class Dashboard implements OnInit {
     const t = this.totals();
     return t.amount > 0 ? Math.round((t.profit / t.amount) * 100) : 0;
   });
-  /** Money received in the period ÷ billed in the period (capped at 100 % for the bar). */
+  /** Money received in the period as % of the amount billed in the period. */
   readonly collection = computed(() => {
     const t = this.totals();
-    const pct = t.amount > 0 ? Math.round((t.received / t.amount) * 100) : 0;
-    return { pct, bar: Math.min(100, pct) };
+    return t.amount > 0 ? Math.round((t.received / t.amount) * 100) : 0;
   });
   readonly overdueCount = computed(() => this.due().filter((d) => d.date < this.today).length);
 
@@ -125,25 +107,23 @@ export class Dashboard implements OnInit {
         const s = this.rates.openSeason();
         return { from: s?.start ?? t, to: s?.end ?? t };
       }
-      default:
-        return { from: this.from(), to: this.to() };
     }
   });
 
   async ngOnInit(): Promise<void> {
     await this.rates.load();
-    await Promise.all([this.loadTotals(), this.loadPending(), this.loadDue(), this.loadMonths(), this.loadRecent()]);
+    await this.reloadAll();
+  }
+
+  private reloadAll(): Promise<unknown> {
+    return Promise.all([this.loadTotals(), this.loadPending(), this.loadDue(), this.loadRecent()]);
   }
 
   async setPeriod(p: Period): Promise<void> {
     this.period.set(p);
-    if (p !== 'custom' || (this.from() && this.to())) await this.loadTotals();
+    await this.loadTotals();
   }
 
-  /** Custom range picked (calendar or preset chip) → reload totals right away. */
-  async onRange(r: { from: string; to: string }): Promise<void> {
-    if (r.from && r.to) await this.loadTotals();
-  }
 
   async loadTotals(): Promise<void> {
     this.loading.set(true);
@@ -159,30 +139,9 @@ export class Dashboard implements OnInit {
 
   private async loadPending(): Promise<void> {
     try {
-      this.pending.set(await this.balance.pending());
+      this.pending.set((await this.balance.pending()).fromFarmers);
     } catch {
       /* offline */
-    }
-  }
-
-  /** Last 6 months, one aggregation each. */
-  private async loadMonths(): Promise<void> {
-    try {
-      const starts: string[] = [];
-      let cur = monthStart(this.today);
-      for (let i = 0; i < 6; i++) {
-        starts.unshift(cur);
-        cur = monthStart(addDays(cur, -1));
-      }
-      const pts = await Promise.all(
-        starts.map(async (s) => {
-          const x = await this.balance.sprayTotals(s, monthEnd(s));
-          return { key: s, label: MONTHS[Number(s.slice(5, 7)) - 1], ...x };
-        }),
-      );
-      this.months.set(pts);
-    } catch (e) {
-      console.warn('months', e);
     }
   }
 
@@ -260,7 +219,7 @@ export class Dashboard implements OnInit {
     if (!ok) return;
     try {
       this.ui.saved(await this.sprays.markDone(d.spray));
-      await Promise.all([this.loadTotals(), this.loadPending(), this.loadDue(), this.loadMonths(), this.loadRecent()]);
+      await this.reloadAll();
     } catch (e) {
       this.ui.error(e);
     }

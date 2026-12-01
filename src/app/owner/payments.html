@@ -1,0 +1,27 @@
+<app-page-shell [title]="'nav.payments' | transloco">
+  <ng-container actions>
+    <button app-btn class="btn-got" (click)="add('farmer-in')"><mat-icon>add</mat-icon>{{ 'payment.youGot' | transloco }}</button>
+    <button app-btn="outline" (click)="add('driver-out')"><mat-icon>add</mat-icon>{{ 'payment.driverPay' | transloco }}</button>
+  </ng-container>
+  <div class="form-grid card filters">
+    <app-date-range [(from)]="from" [(to)]="to" />
+    <mat-form-field>
+      <mat-label>{{ 'payment.typeLabel' | transloco }}</mat-label>
+      <mat-select [value]="type()" (valueChange)="type.set($event)">
+        <mat-option value="">{{ 'common.all' | transloco }}</mat-option>
+        <mat-option value="farmer-in">{{ 'payment.type.farmer-in' | transloco }}</mat-option>
+        <mat-option value="driver-out">{{ 'payment.type.driver-out' | transloco }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+  <app-responsive-table
+    [columns]="cols"
+    [rows]="rows()"
+    [loading]="loading()"
+    [hasMore]="hasMore()"
+    [clickable]="true"
+    (rowClick)="edit($event)"
+    (loadMore)="load(true)"
+    emptyKey="payment.none"
+  />
+</app-page-shell>

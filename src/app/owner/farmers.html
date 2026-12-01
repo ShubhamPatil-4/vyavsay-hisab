@@ -4,7 +4,7 @@
     <h1>{{ 'nav.farmers' | transloco }}</h1>
     <p class="muted">{{ 'fl.subtitle' | transloco }}</p>
   </div>
-  <button mat-flat-button class="big add-btn" (click)="add()"><mat-icon>person_add</mat-icon>{{ 'farmer.add' | transloco }}</button>
+  <button app-btn class="big add-btn" (click)="add()"><mat-icon>person_add</mat-icon>{{ 'farmer.add' | transloco }}</button>
 </div>
 
 <!-- Summary strip -->
@@ -69,8 +69,8 @@
         </span>
       </a>
       <div class="actions">
-        <button mat-button class="gave" (click)="addSpray(f)"><mat-icon>water_drop</mat-icon>{{ 'spray.youGave' | transloco }}</button>
-        <button mat-button class="got" (click)="gotPayment(f)"><mat-icon>payments</mat-icon>{{ 'spray.youGot' | transloco }}</button>
+        <button app-btn="text" class="gave" (click)="addSpray(f)"><mat-icon>water_drop</mat-icon>{{ 'spray.youGave' | transloco }}</button>
+        <button app-btn="text" class="got" (click)="gotPayment(f)"><mat-icon>payments</mat-icon>{{ 'spray.youGot' | transloco }}</button>
         <span class="spacer"></span>
         @if (f.mobile) {
           <a mat-icon-button [href]="'tel:' + f.mobile" [matTooltip]="'common.call' | transloco" [attr.aria-label]="'common.call' | transloco"><mat-icon>call</mat-icon></a>
@@ -85,12 +85,12 @@
         <mat-icon>{{ q() || filter() !== 'all' ? 'search_off' : 'group_add' }}</mat-icon>
         <p>{{ (q() || filter() !== 'all' ? 'fl.noMatch' : 'farmer.none') | transloco }}</p>
         @if (!q() && filter() === 'all') {
-          <button mat-flat-button (click)="add()"><mat-icon>person_add</mat-icon>{{ 'farmer.add' | transloco }}</button>
+          <button app-btn (click)="add()"><mat-icon>person_add</mat-icon>{{ 'farmer.add' | transloco }}</button>
         }
       </div>
     }
   }
 </div>
 @if (hasMore() && !q()) {
-  <div class="more"><button mat-stroked-button (click)="loadMore()">{{ 'common.loadMore' | transloco }}</button></div>
+  <div class="more"><button app-btn="outline" (click)="loadMore()">{{ 'common.loadMore' | transloco }}</button></div>
 }

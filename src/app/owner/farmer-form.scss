@@ -1,0 +1,71 @@
+.dlg-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 16px 8px 22px;
+}
+.dlg-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
+}
+.dlg-titles {
+  flex: 1 1 auto;
+  min-width: 0;
+  h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+  p {
+    margin: 0;
+  }
+}
+.preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin: 4px 0 16px;
+  border-radius: 14px;
+  background: var(--card-bg);
+  border: 1px dashed var(--card-border);
+}
+.pv-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pre {
+  color: var(--app-muted);
+  margin: 0 4px 0 8px;
+}
+.cc {
+  color: var(--app-muted);
+  font-variant-numeric: tabular-nums;
+}
+.dup {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff4cc;
+  color: #3a2b00;
+  font-size: 14px;
+}
+mat-dialog-actions {
+  padding: 8px 20px 16px;
+}

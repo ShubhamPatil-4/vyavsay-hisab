@@ -1,0 +1,13 @@
+<div class="stat" [class.gave]="tone() === 'gave'" [class.got]="tone() === 'got'" [class.compact]="compact()">
+  @if (icon()) {
+    <span class="stat-icon" [class]="color()"><mat-icon>{{ icon() }}</mat-icon></span>
+  }
+  <div>
+    <div class="label">{{ label() | transloco: labelParams() }}</div>
+    <div class="value">{{ value() }}</div>
+    @if (sub()) {
+      <div class="sub">{{ sub() }}</div>
+    }
+    <ng-content />
+  </div>
+</div>

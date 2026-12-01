@@ -1,6 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -16,6 +15,7 @@ import { GunthaPipe, InrPipe, formatGuntha, formatInr } from '../shared/pipes';
 import { Col, ResponsiveTable } from '../shared/responsive-table';
 import { UiService } from '../shared/ui.service';
 import { KpiCard, KpiGrid } from '../shared/kpi';
+import { AppButton } from '../shared/button';
 
 interface MonthRow {
   id: string;
@@ -46,9 +46,8 @@ const EMPTY: Totals = { sprays: 0, guntha: 0, amount: 0, driverAmount: 0, profit
 /** Monthly summary table (1 aggregation per month) + per-driver summary; Excel / PDF / print. No chart on this page. */
 @Component({
   selector: 'app-reports',
-  imports: [
+  imports: [AppButton, 
     RouterLink,
-    MatButtonModule,
     MatButtonToggleModule,
     MatIconModule,
     MatMenuModule,

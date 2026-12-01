@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100">
+  <title>Farm field</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfe3f5"/><stop offset="1" stop-color="#fdf3d8"/>
+    </linearGradient>
+    <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b98a55"/><stop offset="1" stop-color="#7a5230"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cc04a"/><stop offset="1" stop-color="#2e7d32"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="100" rx="14" fill="url(#sky)"/>
+  <circle cx="126" cy="24" r="11" fill="#ffc94a"/>
+  <circle cx="126" cy="24" r="17" fill="#ffc94a" opacity=".25"/>
+  <path d="M0 52 C30 40 60 46 84 42 C112 38 136 46 160 42 V60 H0 Z" fill="#8fc46a"/>
+  <path d="M0 56 H160 V86 A14 14 0 0 1 146 100 H14 A14 14 0 0 1 0 86 Z" fill="url(#soil)"/>
+  <!-- crop rows in perspective -->
+  <g fill="url(#leaf)">
+    <path d="M78 56 L82 56 L40 100 L24 100 Z"/>
+    <path d="M79 56 L81 56 L72 100 L58 100 Z"/>
+    <path d="M80 56 L82 56 L104 100 L90 100 Z"/>
+    <path d="M81 56 L84 56 L138 100 L122 100 Z"/>
+    <path d="M77 56 L80 56 L8 100 L0 100 L0 96 Z"/>
+    <path d="M82 56 L85 56 L160 96 L160 100 L154 100 Z"/>
+  </g>
+  <!-- small plants -->
+  <g fill="#3f8f2e">
+    <path d="M30 92 c-4 -8 2 -12 4 -14 c2 2 8 6 4 14 Z"/>
+    <path d="M128 92 c-4 -8 2 -12 4 -14 c2 2 8 6 4 14 Z"/>
+  </g>
+</svg>

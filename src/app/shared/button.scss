@@ -1,0 +1,136 @@
+/* Shared app button — colours come from the theme variables in styles.scss */
+:host {
+  --b-bg: var(--app-primary);
+  --b-fg: #fff;
+  --b-border: transparent;
+  --b-hover: var(--app-primary-strong);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px; /* touch target */
+  max-width: 100%;
+  padding: 0 18px;
+  border: 1.5px solid var(--b-border);
+  border-radius: 12px;
+  background: var(--b-bg);
+  color: var(--b-fg);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s,
+    transform 0.1s;
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+:host(:hover:not(:disabled)) {
+  background: var(--b-hover);
+}
+:host(:active:not(:disabled)) {
+  transform: scale(0.98);
+}
+:host(:focus-visible) {
+  outline: 3px solid color-mix(in srgb, var(--app-primary) 45%, transparent);
+  outline-offset: 2px;
+}
+:host(:disabled),
+:host([disabled]) {
+  opacity: 0.55;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* ---- variants ---- */
+:host(.v-primary) {
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--app-primary) 25%, transparent);
+}
+:host(.v-outline) {
+  --b-bg: transparent;
+  --b-fg: var(--app-primary-strong);
+  --b-border: color-mix(in srgb, var(--app-primary) 45%, transparent);
+  --b-hover: var(--app-primary-soft);
+}
+:host(.v-text) {
+  --b-bg: transparent;
+  --b-fg: var(--app-primary-strong);
+  --b-hover: var(--app-primary-soft);
+  padding: 0 12px;
+}
+:host(.v-danger),
+:host(.btn-gave) {
+  --b-bg: var(--app-gave);
+  --b-fg: #fff;
+  --b-border: transparent;
+  --b-hover: color-mix(in srgb, var(--app-gave) 85%, #000);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--app-gave) 22%, transparent);
+}
+:host(.v-success),
+:host(.btn-got) {
+  --b-bg: var(--app-got);
+  --b-fg: #fff;
+  --b-border: transparent;
+  --b-hover: color-mix(in srgb, var(--app-got) 85%, #000);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--app-got) 22%, transparent);
+}
+/* outline / text buttons that only need a red or green label (e.g. class="gave") */
+:host(.v-outline.gave),
+:host(.v-text.gave) {
+  --b-hover: var(--app-gave-soft);
+}
+:host(.v-outline.got),
+:host(.v-text.got) {
+  --b-hover: var(--app-got-soft);
+}
+
+/* ---- sizes ---- */
+:host(.lg),
+:host(.big) {
+  min-height: 52px;
+  padding: 0 22px;
+  font-size: 17px;
+  border-radius: 14px;
+}
+:host(.sm) {
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+:host(.full) {
+  display: flex;
+  width: 100%;
+}
+
+/* ---- content ---- */
+.lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+/* icons written inside the label (<mat-icon>…</mat-icon>) and the icon inputs */
+:host ::ng-deep .mat-icon,
+.ico {
+  flex: none;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+}
+.spin {
+  flex: none;
+  --mat-progress-spinner-active-indicator-color: currentColor;
+  --mdc-circular-progress-active-indicator-color: currentColor;
+}

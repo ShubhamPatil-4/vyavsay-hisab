@@ -1,9 +1,8 @@
-<!-- Header: greeting + period -->
+<!-- Header: greeting + the two main actions -->
 <div class="dash-head">
   <div class="welcome">
     <h1>{{ 'dash.welcome' | transloco: { name: auth.profile()?.name ?? '' } }} 👋</h1>
     <p class="muted">
-      {{ 'dash.welcomeSub' | transloco }}
       @if (rates.openSeason(); as s) {
         <span class="season-chip"><mat-icon>event</mat-icon>{{ 'season.current' | transloco: { name: s.name } }}</span>
       } @else {
@@ -11,169 +10,111 @@
       }
     </p>
   </div>
-  <div class="period-box">
-    <mat-button-toggle-group [value]="period()" (change)="setPeriod($event.value)" class="period" hideSingleSelectionIndicator [attr.aria-label]="'dash.period' | transloco">
-      <mat-button-toggle value="today">{{ 'period.today' | transloco }}</mat-button-toggle>
-      <mat-button-toggle value="month">{{ 'period.month' | transloco }}</mat-button-toggle>
-      <mat-button-toggle value="season" [disabled]="!rates.openSeason()">{{ 'period.season' | transloco }}</mat-button-toggle>
-      <mat-button-toggle value="custom" [matTooltip]="'range.custom' | transloco"><mat-icon>date_range</mat-icon></mat-button-toggle>
-    </mat-button-toggle-group>
-    @if (period() !== 'custom') {
-      <span class="range-label"><mat-icon>calendar_month</mat-icon>{{ range().from | sdate }} – {{ range().to | sdate }}</span>
-    }
+  <div class="actions">
+    <a app-btn class="big act" routerLink="/owner/farmers/new">
+      <mat-icon>person_add</mat-icon>{{ 'farmer.add' | transloco }}
+    </a>
   </div>
 </div>
-@if (period() === 'custom') {
-  <section class="card custom-panel">
-    <div class="custom-head">
-      <mat-icon>date_range</mat-icon>
-      <strong>{{ 'range.custom' | transloco }}</strong>
-      <span class="muted small">{{ 'range.hint' | transloco }}</span>
-    </div>
-    <app-date-range [(from)]="from" [(to)]="to" [presets]="true" (rangeChange)="onRange($event)" />
-  </section>
-}
+
+<!-- Money at a glance -->
+<div class="sum-head">
+  <h2>{{ 'dash.overview' | transloco }}</h2>
+  <mat-button-toggle-group [value]="period()" (change)="setPeriod($event.value)" class="period" hideSingleSelectionIndicator [attr.aria-label]="'dash.period' | transloco">
+    <mat-button-toggle value="today">{{ 'period.today' | transloco }}</mat-button-toggle>
+    <mat-button-toggle value="month">{{ 'period.month' | transloco }}</mat-button-toggle>
+    <mat-button-toggle value="season" [disabled]="!rates.openSeason()">{{ 'period.season' | transloco }}</mat-button-toggle>
+  </mat-button-toggle-group>
+</div>
 <div class="loader">
   @if (loading()) {
     <mat-progress-bar mode="indeterminate" />
   }
 </div>
 
-<!-- KPI grid: 4 per row on desktop, 2 on tablet/phone -->
 @let t = totals();
 <app-kpi-grid [cols]="4">
   <app-kpi icon="receipt_long" color="orange" label="dash.farmerAmount" [value]="t.amount | inr"
     [sub]="'dash.spraysGuntha' | transloco: { n: t.sprays, g: (t.guntha | guntha) }" />
-  <app-kpi icon="trending_up" color="green" tone="got" label="dash.profit" [value]="t.profit | inr"
-    [sub]="'dash.margin' | transloco: { p: margin() }" />
   <app-kpi icon="account_balance_wallet" color="green" tone="got" label="dash.received" [value]="t.received | inr"
-    [sub]="'dash.collectedPct' | transloco: { p: collection().pct }" />
-  <app-kpi icon="pending_actions" color="red" tone="gave" label="dash.pendingFarmers" [value]="pending().fromFarmers | inr"
-    [sub]="'dash.allSeasons' | transloco" />
-  <app-kpi icon="water_drop" color="blue" label="dash.spraysDone" [value]="t.sprays"
-    [sub]="'dash.dueCount' | transloco: { n: due().length }" />
-  <app-kpi icon="square_foot" color="teal" label="dash.totalGuntha" [value]="t.guntha | guntha"
-    [sub]="'dash.acres' | transloco: { a: ((t.guntha / 40) | guntha) }" />
-  <app-kpi icon="agriculture" color="purple" label="dash.driverAmount" [value]="t.driverAmount | inr"
-    [sub]="'dash.paidDrivers' | transloco: { v: (t.paidDrivers | inr) }" />
-  <app-kpi icon="person_alert" color="red" tone="gave" label="dash.pendingDrivers" [value]="pending().toDrivers | inr"
+    [sub]="'dash.collectedPct' | transloco: { p: collection() }" />
+  <app-kpi icon="trending_up" color="blue" label="dash.profit" [value]="t.profit | inr"
+    [sub]="'dash.margin' | transloco: { p: margin() }" />
+  <app-kpi icon="pending_actions" color="red" tone="gave" label="dash.pendingFarmers" [value]="pending() | inr"
     [sub]="'dash.allSeasons' | transloco" />
 </app-kpi-grid>
 
 <div class="main-grid">
-  <!-- LEFT: chart + due list -->
-  <div class="col">
-    <section class="card panel">
-      <div class="panel-head">
-        <div>
-          <h2>{{ 'dash.last6' | transloco }}</h2>
-          <p class="muted small">{{ 'dash.last6Sub' | transloco }}</p>
-        </div>
-        <a mat-button routerLink="/owner/reports">{{ 'dash.viewReports' | transloco }}<mat-icon iconPositionEnd>chevron_right</mat-icon></a>
+  <!-- What needs spraying -->
+  <section class="card panel">
+    <div class="panel-head">
+      <div>
+        <h2>{{ 'dash.due' | transloco }} <span class="count">{{ due().length }}</span></h2>
+        @if (overdueCount()) {
+          <p class="small gave">{{ 'dash.overdueCount' | transloco: { n: overdueCount() } }}</p>
+        }
       </div>
-      <app-month-chart [data]="months()" />
-    </section>
+      <a app-btn="text" routerLink="/owner/sprays">{{ 'dash.viewAll' | transloco }}<mat-icon iconPositionEnd>chevron_right</mat-icon></a>
+    </div>
+    <div class="due-list">
+      @for (d of due(); track d.key) {
+        <div class="due-row">
+          <span class="avatar">{{ d.farmerName | initials }}</span>
+          <a class="who" [routerLink]="['/owner/farmers', d.farmerId]">
+            <strong>{{ d.farmerName }}</strong>
+            <small class="muted">{{ d.plotName }}</small>
+          </a>
+          <span class="badge" [class.gave]="d.date < today">
+            {{ (d.date < today ? 'dash.overdue' : 'dash.dueToday') | transloco }} · {{ d.date | sdate }}
+          </span>
+          <span class="row-actions">
+            @if (d.spray) {
+              <button mat-icon-button class="done-btn" (click)="markDone(d)" [matTooltip]="'driver.done' | transloco" [attr.aria-label]="'driver.done' | transloco">
+                <mat-icon>check_circle</mat-icon>
+              </button>
+            }
+            <button app-btn class="btn-gave small-btn" (click)="sprayNow(d)">{{ 'dash.sprayNow' | transloco }}</button>
+          </span>
+        </div>
+      } @empty {
+        <div class="empty-state">
+          <mat-icon>task_alt</mat-icon>
+          <p>{{ 'dash.noDue' | transloco }}</p>
+        </div>
+      }
+    </div>
+  </section>
 
-    <section class="card panel">
-      <div class="panel-head">
-        <div>
-          <h2>{{ 'dash.due' | transloco }} <span class="count">{{ due().length }}</span></h2>
-          @if (overdueCount()) {
-            <p class="small gave">{{ 'dash.overdueCount' | transloco: { n: overdueCount() } }}</p>
-          }
-        </div>
-        <a mat-button routerLink="/owner/sprays">{{ 'dash.viewAll' | transloco }}<mat-icon iconPositionEnd>chevron_right</mat-icon></a>
-      </div>
-      <div class="due-list">
-        @for (d of due(); track d.key) {
-          <div class="due-row">
-            <span class="avatar">{{ d.farmerName | initials }}</span>
-            <a class="who" [routerLink]="['/owner/farmers', d.farmerId]">
-              <strong>{{ d.farmerName }}</strong>
-              <small class="muted">{{ d.plotName }}</small>
-            </a>
-            <span class="badge" [class.gave]="d.date < today">
-              {{ (d.date < today ? 'dash.overdue' : 'dash.dueToday') | transloco }} · {{ d.date | sdate }}
-            </span>
-            <span class="row-actions">
-              @if (d.spray) {
-                <button mat-icon-button class="done-btn" (click)="markDone(d)" [matTooltip]="'driver.done' | transloco" [attr.aria-label]="'driver.done' | transloco">
-                  <mat-icon>check_circle</mat-icon>
-                </button>
+  <!-- Latest sprays and payments -->
+  <section class="card panel">
+    <div class="panel-head"><h2>{{ 'dash.recent' | transloco }}</h2></div>
+    <div class="recent">
+      @for (a of recent(); track a.key) {
+        <a class="ritem" [routerLink]="a.link">
+          <span class="stat-icon" [class.red]="a.kind === 'spray'" [class.green]="a.kind === 'farmer-in'" [class.purple]="a.kind === 'driver-out'">
+            <mat-icon>{{ a.kind === 'spray' ? 'water_drop' : a.kind === 'farmer-in' ? 'south_west' : 'north_east' }}</mat-icon>
+          </span>
+          <span class="rtext">
+            <strong>{{ a.title }}</strong>
+            <small class="muted">
+              @if (a.kind === 'spray') {
+                {{ a.plot }} · {{ a.guntha | guntha }} {{ 'plot.guntha' | transloco }}
+              } @else {
+                {{ 'payment.type.' + a.kind | transloco }} · {{ 'payment.modes.' + a.mode | transloco }}
               }
-              <button mat-flat-button class="btn-gave small-btn" (click)="sprayNow(d)">{{ 'dash.sprayNow' | transloco }}</button>
-            </span>
-          </div>
-        } @empty {
-          <div class="empty-state">
-            <mat-icon>task_alt</mat-icon>
-            <p>{{ 'dash.noDue' | transloco }}</p>
-          </div>
-        }
-      </div>
-    </section>
-  </div>
-
-  <!-- RIGHT: collection, quick actions, recent activity -->
-  <div class="col">
-    <section class="card panel">
-      <div class="panel-head"><h2>{{ 'dash.collection' | transloco }}</h2></div>
-      <div class="collect">
-        <div class="collect-num">{{ collection().pct }}%</div>
-        <div class="muted small">{{ 'dash.collectionSub' | transloco: { got: (t.received | inr), billed: (t.amount | inr) } }}</div>
-        <div class="meter" role="meter" [attr.aria-valuenow]="collection().bar" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'dash.collection' | transloco">
-          <span [style.width.%]="collection().bar"></span>
+            </small>
+          </span>
+          <span class="ramt">
+            <b [class.gave]="a.kind !== 'farmer-in'" [class.got]="a.kind === 'farmer-in'">{{ a.amount | inr }}</b>
+            <small class="muted">{{ a.date | sdate }}</small>
+          </span>
+        </a>
+      } @empty {
+        <div class="empty-state neutral">
+          <mat-icon>history</mat-icon>
+          <p>{{ 'dash.noRecent' | transloco }}</p>
         </div>
-        <div class="collect-foot">
-          <span><span class="dot got-dot"></span>{{ 'dash.received' | transloco }} <b>{{ t.received | inr }}</b></span>
-          <span><span class="dot due-dot"></span>{{ 'dash.pendingFarmers' | transloco }} <b>{{ pending().fromFarmers | inr }}</b></span>
-        </div>
-      </div>
-    </section>
-
-    <section class="card panel">
-      <div class="panel-head"><h2>{{ 'quick.title' | transloco }}</h2></div>
-      <div class="quick">
-        @for (q of quick; track q.path) {
-          <a class="qitem" [routerLink]="q.path">
-            <span class="stat-icon" [class]="q.color"><mat-icon>{{ q.icon }}</mat-icon></span>
-            <span class="qtext">
-              <strong>{{ q.title | transloco }}</strong>
-              <small class="muted">{{ q.desc | transloco }}</small>
-            </span>
-            <mat-icon class="qarrow">chevron_right</mat-icon>
-          </a>
-        }
-      </div>
-    </section>
-
-    <section class="card panel">
-      <div class="panel-head"><h2>{{ 'dash.recent' | transloco }}</h2></div>
-      <div class="recent">
-        @for (a of recent(); track a.key) {
-          <a class="ritem" [routerLink]="a.link">
-            <span class="stat-icon" [class.red]="a.kind === 'spray'" [class.green]="a.kind === 'farmer-in'" [class.purple]="a.kind === 'driver-out'">
-              <mat-icon>{{ a.kind === 'spray' ? 'water_drop' : a.kind === 'farmer-in' ? 'south_west' : 'north_east' }}</mat-icon>
-            </span>
-            <span class="rtext">
-              <strong>{{ a.title }}</strong>
-              <small class="muted">
-                @if (a.kind === 'spray') {
-                  {{ a.plot }} · {{ a.guntha | guntha }} {{ 'plot.guntha' | transloco }}
-                } @else {
-                  {{ 'payment.type.' + a.kind | transloco }} · {{ 'payment.modes.' + a.mode | transloco }}
-                }
-              </small>
-            </span>
-            <span class="ramt">
-              <b [class.gave]="a.kind !== 'farmer-in'" [class.got]="a.kind === 'farmer-in'">{{ a.amount | inr }}</b>
-              <small class="muted">{{ a.date | sdate }}</small>
-            </span>
-          </a>
-        } @empty {
-          <p class="empty">{{ 'dash.noRecent' | transloco }}</p>
-        }
-      </div>
-    </section>
-  </div>
+      }
+    </div>
+  </section>
 </div>

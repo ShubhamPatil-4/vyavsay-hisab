@@ -1,0 +1,36 @@
+@let d = driver();
+<app-page-shell [title]="d?.name ?? ''" [subtitle]="d?.mobile" [back]="true" [loading]="loading()">
+  <ng-container actions>
+    <button app-btn (click)="pay()"><mat-icon>payments</mat-icon>{{ 'payment.driverPay' | transloco }}</button>
+    <button mat-icon-button [matMenuTriggerFor]="m" [attr.aria-label]="'common.more' | transloco"><mat-icon>more_vert</mat-icon></button>
+    <mat-menu #m="matMenu" xPosition="before">
+      <button mat-menu-item (click)="edit()"><mat-icon>edit</mat-icon>{{ 'common.edit' | transloco }}</button>
+      <button mat-menu-item (click)="remove()"><mat-icon class="gave">delete</mat-icon>{{ 'common.delete' | transloco }}</button>
+    </mat-menu>
+  </ng-container>
+  <mat-button-toggle-group [value]="period()" (change)="setPeriod($event.value)" class="period">
+    <mat-button-toggle value="week">{{ 'period.week' | transloco }}</mat-button-toggle>
+    <mat-button-toggle value="month">{{ 'period.month' | transloco }}</mat-button-toggle>
+    <mat-button-toggle value="all">{{ 'period.all' | transloco }}</mat-button-toggle>
+  </mat-button-toggle-group>
+  @let b = stats();
+  <app-kpi-grid>
+    <app-kpi icon="water_drop" color="blue" label="dash.spraysDone" [value]="b.sprays" />
+    <app-kpi icon="square_foot" color="teal" label="dash.totalGuntha" [value]="b.guntha | guntha" />
+    <app-kpi icon="agriculture" color="purple" label="driver.earned" [value]="b.earned | inr" />
+    <app-kpi icon="payments" color="green" tone="got" label="driver.paid" [value]="b.paid | inr" />
+    <app-kpi icon="pending_actions" color="red" tone="gave" label="driver.balanceAll" [value]="allBal() | inr" />
+  </app-kpi-grid>
+  <h2>{{ 'nav.sprays' | transloco }}</h2>
+  <app-responsive-table
+    [columns]="sprayCols"
+    [rows]="sprays()"
+    [hasMore]="sMore()"
+    (loadMore)="loadSprays(true)"
+    [clickable]="true"
+    (rowClick)="openSpray($event)"
+    emptyKey="spray.none"
+  />
+  <h2 class="mt">{{ 'nav.payments' | transloco }}</h2>
+  <app-responsive-table [columns]="payCols" [rows]="payments()" [clickable]="true" (rowClick)="pay($event)" emptyKey="payment.none" />
+</app-page-shell>

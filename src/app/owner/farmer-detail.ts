@@ -26,12 +26,13 @@ import { PlotForm, PlotFormData } from './plot-form';
 import { LedgerRow, buildLedger } from './ledger';
 import { Col, ResponsiveTable } from '../shared/responsive-table';
 import { KpiCard, KpiGrid } from '../shared/kpi';
+import { AppButton } from '../shared/button';
 
 const LEDGER_PAGE = 30;
 
 @Component({
   selector: 'app-farmer-detail',
-  imports: [RouterLink, NgTemplateOutlet, MatButtonModule, MatIconModule, MatTabsModule, MatMenuModule, TranslocoPipe, PageShell, InrPipe, GunthaPipe, ShortDatePipe, ResponsiveTable, KpiCard, KpiGrid],
+  imports: [AppButton, RouterLink, NgTemplateOutlet, MatButtonModule, MatIconModule, MatTabsModule, MatMenuModule, TranslocoPipe, PageShell, InrPipe, GunthaPipe, ShortDatePipe, ResponsiveTable, KpiCard, KpiGrid],
   templateUrl: './farmer-detail.html',
   styleUrl: './farmer-detail.scss',
 })

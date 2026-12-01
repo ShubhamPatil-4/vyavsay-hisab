@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Spray Hisab"
+    "name": "Patil Farm"
   },
   "nav": {
     "home": "Home",
@@ -29,6 +29,17 @@
     "feat1": "Record sprays — guntha & amount worked out for you",
     "feat2": "Track farmer dues and payments",
     "feat3": "Reports in Excel & PDF",
+    "slides": "Highlights",
+    "s1Title": "Precise spraying. Exact accounts.",
+    "s1Chip": "Guntha calculator",
+    "s2Title": "From vineyards to open fields.",
+    "s2Chip": "Farmer dues",
+    "s3Title": "Every spray. Every rupee.",
+    "s3Chip": "Excel & PDF",
+    "prevSlide": "Previous slide",
+    "nextSlide": "Next slide",
+    "goSlide": "Go to slide {{n}}",
+    "brand": "Patil Farm",
     "capsLock": "Caps Lock is on",
     "secure": "Your data is private and secure",
     "username": "Username",
@@ -54,7 +65,6 @@
     }
   },
   "setup": {
-    "title": "First-time setup",
     "hint": "Create the owner (admin) account. This page works only once.",
     "ownerName": "Owner name",
     "create": "Create owner account",
@@ -226,37 +236,28 @@
     "formulaWater": "Water = plants × {{mult}} × {{factor}} + {{extra}} = {{water}} L."
   },
   "dash": {
+    "overview": "Overview",
     "title": "Dashboard",
     "period": "Period",
     "spraysDone": "Sprays done",
     "totalGuntha": "Total guntha",
     "farmerAmount": "Farmer amount",
-    "driverAmount": "Driver amount",
     "profit": "Profit",
     "received": "Money received",
     "pendingFarmers": "Pending from farmers",
-    "pendingDrivers": "Pending to drivers",
     "due": "Due today / overdue",
     "dueToday": "Due",
     "overdue": "Overdue",
     "sprayNow": "Spray now",
     "noDue": "Nothing due today.",
     "welcome": "Welcome back, {{name}}!",
-    "welcomeSub": "Here's what's happening in your spray business.",
-    "last6": "Last 6 months",
-    "last6Sub": "Done sprays: farmer amount split into profit and driver cost",
-    "viewReports": "Reports",
     "viewAll": "View all",
     "overdueCount": "{{n}} overdue",
-    "dueCount": "{{n}} due today / overdue",
     "spraysGuntha": "{{n}} sprays · {{g}} guntha",
     "margin": "{{p}}% margin",
     "collectedPct": "{{p}}% of billed amount",
     "allSeasons": "All seasons",
-    "acres": "{{a}} acre",
     "paidDrivers": "Paid {{v}}",
-    "collection": "Collection",
-    "collectionSub": "{{got}} received of {{billed}} billed in this period",
     "recent": "Recent activity",
     "noRecent": "No activity yet."
   },
@@ -349,23 +350,6 @@
     "light": "Light theme",
     "dark": "Dark theme"
   },
-  "quick": {
-    "title": "Quick access",
-    "addSpray": "Add spray",
-    "addSprayDesc": "Record a spray – amounts fill automatically",
-    "payments": "Payments",
-    "paymentsDesc": "Money received from farmers and paid to drivers",
-    "farmers": "Farmers",
-    "farmersDesc": "Plots, ledger, balance and WhatsApp bill",
-    "sprays": "Sprays",
-    "spraysDesc": "All sprays with date, farmer and driver filters",
-    "drivers": "Drivers",
-    "driversDesc": "Driver earnings, payments and balance",
-    "reports": "Reports",
-    "reportsDesc": "Monthly summary, Excel and PDF export",
-    "calculator": "Calculator",
-    "calculatorDesc": "Guntha, amount and water from plants × spacing"
-  },
   "chart": {
     "profit": "Profit",
     "driverCost": "Driver cost",
@@ -433,5 +417,37 @@
     "saveAnother": "Save & add another",
     "saveOpen": "Save & open",
     "saveAnyway": "Save anyway"
+  },
+  "fn": {
+    "subtitle": "Farmer details and the first plot – then add the spray.",
+    "s1": "Farmer",
+    "s2": "First plot",
+    "s2Hint": "Needed for a spray. You can add more plots later on the farmer's page.",
+    "saveOnly": "Save only",
+    "saveSpray": "Save & add spray",
+    "needPlot": "Enter the plot name and area to go on to the spray.",
+    "s3": "Spray",
+    "areaQ": "How will you enter the area?",
+    "byPlantsHint": "Plants and spacing – guntha is worked out",
+    "directHint": "If you already know the guntha",
+    "mobileHint": "For calls and WhatsApp bills",
+    "plotPh": "e.g. Grapes – near the well",
+    "byPlants": "Plants × spacing",
+    "direct": "Guntha directly",
+    "rowFt": "Row gap",
+    "plantFt": "Plant gap",
+    "or": "OR",
+    "summary": "Summary",
+    "acre": "acre",
+    "perSpray": "per spray"
+  },
+  "pm": {
+    "subIn": "Money received from a farmer",
+    "subOut": "Money paid to a driver",
+    "pending": "Pending {{v}}",
+    "nothingDue": "Nothing pending",
+    "full": "Full amount",
+    "after": "Pending after this: {{v}}",
+    "saveAmt": "Save {{v}}"
   }
 }
