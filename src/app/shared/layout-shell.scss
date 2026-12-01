@@ -68,14 +68,68 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 4px 3px 6px;
+  height: 48px;
+  padding: 0 4px;
+  box-sizing: border-box;
   border-radius: 999px;
   background: var(--rail-bg);
   border: 1px solid var(--app-border);
   box-shadow: var(--card-shadow);
+
+  /* Language switch as a soft segmented control (no second outline inside the pill) */
+  ::ng-deep .lang-toggle {
+    --mat-button-toggle-height: 34px;
+    --mat-button-toggle-shape: 999px;
+    --mat-button-toggle-divider-color: transparent;
+    --mat-standard-button-toggle-divider-color: transparent;
+    height: 38px;
+    padding: 2px;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 999px;
+    background: var(--icon-tile);
+    .mat-button-toggle {
+      border: 0 !important;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--app-muted);
+    }
+    .mat-button-toggle-button {
+      border-radius: 999px;
+    }
+    .mat-button-toggle-label-content {
+      padding: 0 12px;
+      line-height: 34px;
+      font-size: 14px;
+    }
+    .mat-button-toggle-checked {
+      background: var(--app-surface);
+      color: var(--app-primary-strong);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+    }
+  }
+}
+
+/* 40px round buttons so the pill stays compact and everything is centred */
+.theme-btn,
+.avatar-btn {
+  --mat-icon-button-state-layer-size: 40px;
+  --mdc-icon-button-state-layer-size: 40px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
 }
 
 .avatar-btn .avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 13px;
+  line-height: 1;
   background: var(--app-accent-soft);
   color: var(--app-accent);
 }
@@ -233,7 +287,9 @@
     height: 34px;
   }
   .bar-pill {
-    padding: 2px;
+    height: 44px;
+    padding: 0 3px;
+    gap: 2px;
   }
   /* theme switch stays in the profile menu on phones */
   .theme-btn {
