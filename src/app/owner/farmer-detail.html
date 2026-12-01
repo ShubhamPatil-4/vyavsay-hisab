@@ -1,0 +1,139 @@
+@let f = farmer();
+<app-page-shell [title]="f?.name ?? ''" [subtitle]="f ? f.village + (f.mobile ? ' · ' + f.mobile : '') : ''" [back]="true" [loading]="loading()">
+  <ng-container actions>
+    @if (!screen.isPhone()) {
+      <button mat-flat-button class="btn-gave" (click)="youGave()"><mat-icon>water_drop</mat-icon>{{ 'spray.youGave' | transloco }} ₹</button>
+      <button mat-flat-button class="btn-got" (click)="youGot()"><mat-icon>payments</mat-icon>{{ 'spray.youGot' | transloco }} ₹</button>
+    }
+    <button mat-icon-button [matMenuTriggerFor]="menu" [attr.aria-label]="'common.more' | transloco"><mat-icon>more_vert</mat-icon></button>
+    <mat-menu #menu="matMenu" xPosition="before">
+      <button mat-menu-item (click)="copyBill()"><mat-icon>content_copy</mat-icon>{{ 'bill.copy' | transloco }}</button>
+      <button mat-menu-item (click)="sendWhatsApp()"><mat-icon>send</mat-icon>{{ 'bill.whatsapp' | transloco }}</button>
+      @if (f?.mobile) {
+        <a mat-menu-item [href]="'tel:' + f?.mobile"><mat-icon>call</mat-icon>{{ 'common.call' | transloco }}</a>
+      }
+      <button mat-menu-item (click)="editFarmer()"><mat-icon>edit</mat-icon>{{ 'common.edit' | transloco }}</button>
+      <button mat-menu-item (click)="deleteFarmer()"><mat-icon class="gave">delete</mat-icon>{{ 'common.delete' | transloco }}</button>
+    </mat-menu>
+  </ng-container>
+
+  @let b = bal();
+  <app-kpi-grid [cols]="3">
+    <app-kpi
+      [icon]="b.balance > 0 ? 'pending_actions' : 'check_circle'"
+      [color]="b.balance > 0 ? 'red' : 'green'"
+      [tone]="b.balance > 0 ? 'gave' : 'got'"
+      [label]="b.balance > 0 ? 'farmer.youWillGet' : b.balance < 0 ? 'farmer.advance' : 'farmer.settled'"
+      [value]="(b.balance < 0 ? -b.balance : b.balance) | inr"
+    />
+    <app-kpi icon="receipt_long" color="orange" label="farmer.total" [value]="b.total | inr" [sub]="'farmer.spraysCount' | transloco: { n: b.sprays }" />
+    <app-kpi icon="account_balance_wallet" color="green" tone="got" label="farmer.received" [value]="b.received | inr" />
+  </app-kpi-grid>
+
+  <div class="bill-row no-print">
+    <button mat-stroked-button (click)="copyBill()"><mat-icon>content_copy</mat-icon>{{ 'bill.copy' | transloco }}</button>
+  </div>
+
+  <ng-template #plotsTpl>
+    <section class="section">
+      <div class="sec-head">
+        <h2>{{ 'farmer.plots' | transloco }}</h2>
+        <button mat-stroked-button (click)="plotForm()"><mat-icon>add</mat-icon>{{ 'plot.add' | transloco }}</button>
+      </div>
+      <div class="plots">
+        @for (p of plots(); track p.id) {
+          <div class="card plot">
+            <div class="plot-head">
+              <strong>{{ p.name }}</strong>
+              <span class="num">{{ plotGuntha(p) | guntha }} {{ 'plot.guntha' | transloco }}</span>
+            </div>
+            <div class="muted small">
+              @if (p.gunthaDirect) {
+                {{ 'plot.direct' | transloco }}
+              } @else {
+                {{ p.plants }} {{ 'plot.plants' | transloco }} · {{ p.rowFt }} × {{ p.plantFt }} {{ 'plot.ft' | transloco }}
+              }
+            </div>
+            <div class="row small dates">
+              <span>{{ 'plot.lastSpray' | transloco }}: {{ p.lastSprayDate ? (p.lastSprayDate | sdate) : '—' }}</span>
+              @if (p.nextDue) {
+                <span class="badge" [class.gave]="overdue(p)">{{ 'plot.nextDue' | transloco }}: {{ p.nextDue | sdate }}</span>
+              }
+            </div>
+            <div class="row plot-actions">
+              <button mat-flat-button class="btn-gave" (click)="youGave(p.id)"><mat-icon>water_drop</mat-icon>{{ 'plot.spray' | transloco }}</button>
+              <span class="spacer"></span>
+              <button mat-icon-button (click)="plotForm(p)" [attr.aria-label]="'common.edit' | transloco"><mat-icon>edit</mat-icon></button>
+              <button mat-icon-button (click)="deletePlot(p)" [attr.aria-label]="'common.delete' | transloco"><mat-icon>delete</mat-icon></button>
+            </div>
+          </div>
+        } @empty {
+          <p class="empty">{{ 'plot.none' | transloco }}</p>
+        }
+      </div>
+      @if (planned().length) {
+        <h3 class="upcoming-h">{{ 'spray.upcoming' | transloco }}</h3>
+        <div class="upcoming">
+          @for (s of planned(); track s.id) {
+            <a class="card up" [routerLink]="['/owner/spray', s.id]">
+              <span class="badge" [class.gave]="s.date <= today">{{ s.date | sdate }}</span>
+              <span>{{ s.plotName }}</span>
+              <span class="num">{{ s.guntha | guntha }} {{ 'plot.guntha' | transloco }}</span>
+            </a>
+          }
+        </div>
+      }
+    </section>
+  </ng-template>
+
+  <ng-template #ledgerTpl>
+    <section class="section">
+      <h2>{{ 'farmer.ledger' | transloco }}</h2>
+      <app-responsive-table
+        [columns]="ledgerCols"
+        [rows]="ledger()"
+        [hasMore]="ledgerMore()"
+        [paginate]="false"
+        [clickable]="true"
+        (rowClick)="openRow($event)"
+        (loadMore)="moreLedger()"
+        emptyKey="ledger.none"
+      />
+    </section>
+  </ng-template>
+
+  <ng-template #paymentsTpl>
+    <section class="section">
+      <h2>{{ 'nav.payments' | transloco }}</h2>
+      <app-responsive-table
+        [columns]="payCols"
+        [rows]="payments()"
+        [paginate]="false"
+        [clickable]="true"
+        (rowClick)="youGot($event)"
+        emptyKey="payment.none"
+      />
+    </section>
+  </ng-template>
+
+  @if (screen.isDesktop()) {
+    <div class="two-col">
+      <div><ng-container [ngTemplateOutlet]="plotsTpl" /></div>
+      <div><ng-container [ngTemplateOutlet]="ledgerTpl" /></div>
+    </div>
+    <ng-container [ngTemplateOutlet]="paymentsTpl" />
+  } @else {
+    <mat-tab-group mat-stretch-tabs="true" dynamicHeight>
+      <mat-tab [label]="'farmer.plots' | transloco"><ng-container [ngTemplateOutlet]="plotsTpl" /></mat-tab>
+      <mat-tab [label]="'farmer.ledger' | transloco"><ng-container [ngTemplateOutlet]="ledgerTpl" /></mat-tab>
+      <mat-tab [label]="'nav.payments' | transloco"><ng-container [ngTemplateOutlet]="paymentsTpl" /></mat-tab>
+    </mat-tab-group>
+  }
+</app-page-shell>
+
+@if (screen.isPhone()) {
+  <div class="khata-bar no-print">
+    <button mat-flat-button class="btn-gave big" (click)="youGave()">{{ 'spray.youGave' | transloco }} ₹</button>
+    <button mat-flat-button class="btn-got big" (click)="youGot()">{{ 'spray.youGot' | transloco }} ₹</button>
+  </div>
+}

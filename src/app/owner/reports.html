@@ -1,0 +1,88 @@
+<!-- Header -->
+<div class="head">
+  <div class="titles">
+    <h1>{{ 'nav.reports' | transloco }}</h1>
+    <p class="muted">
+      <mat-icon>calendar_month</mat-icon>{{ rangeLabel() }}
+      @if (period() === 'season' && rates.openSeason(); as s) {
+        <span class="chip">{{ 'season.current' | transloco: { name: s.name } }}</span>
+      }
+    </p>
+  </div>
+  <div class="exports no-print">
+    <button mat-stroked-button (click)="excel()" [disabled]="exporting() || loading()"><mat-icon>table_view</mat-icon>Excel</button>
+    <button mat-stroked-button (click)="pdf()" [disabled]="exporting() || loading()"><mat-icon>picture_as_pdf</mat-icon>PDF</button>
+    <button mat-flat-button (click)="print()"><mat-icon>print</mat-icon>{{ 'report.print' | transloco }}</button>
+  </div>
+</div>
+
+<!-- Period bar -->
+<section class="card period-bar no-print">
+  <mat-button-toggle-group [value]="period()" (change)="setPeriod($event.value)" hideSingleSelectionIndicator [attr.aria-label]="'report.period' | transloco">
+    @if (rates.openSeason()) {
+      <mat-button-toggle value="season"><mat-icon>eco</mat-icon>{{ 'period.season' | transloco }}</mat-button-toggle>
+    }
+    <mat-button-toggle value="thisYear">{{ 'range.thisYear' | transloco }}</mat-button-toggle>
+    <mat-button-toggle value="lastYear">{{ 'report.lastYear' | transloco }}</mat-button-toggle>
+    <mat-button-toggle value="custom"><mat-icon>date_range</mat-icon>{{ 'range.custom' | transloco }}</mat-button-toggle>
+  </mat-button-toggle-group>
+  @if (period() === 'custom') {
+    <app-date-range class="custom" [(from)]="from" [(to)]="to" [presets]="true" (rangeChange)="onRange($event)" />
+  }
+</section>
+
+<div class="loader">
+  @if (loading() || exporting()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>
+
+<!-- KPIs -->
+@let t = totals();
+<app-kpi-grid [cols]="4">
+  <app-kpi icon="receipt_long" color="orange" label="report.income" [value]="t.amount | inr"
+    [sub]="'dash.spraysGuntha' | transloco: { n: t.sprays, g: (t.guntha | guntha) }" />
+  <app-kpi icon="agriculture" color="purple" label="report.driverCost" [value]="t.driverAmount | inr"
+    [sub]="'dash.paidDrivers' | transloco: { v: (t.paidDrivers | inr) }" />
+  <app-kpi icon="trending_up" color="green" tone="got" label="dash.profit" [value]="t.profit | inr"
+    [sub]="'dash.margin' | transloco: { p: margin() }" />
+  <app-kpi icon="account_balance_wallet" color="teal" tone="got" label="dash.received" [value]="t.received | inr"
+    [sub]="'dash.collectedPct' | transloco: { p: collected() }" />
+</app-kpi-grid>
+
+<!-- Highlights (same shared KPI card; no chart on this page) -->
+<app-kpi-grid [cols]="3">
+  <app-kpi icon="star" color="blue" label="report.bestMonth" [value]="best()?.month ?? '—'"
+    [sub]="best() ? (best()!.income | inr) + ' · ' + best()!.sprays + ' ' + ('report.spraysShort' | transloco) : ''" />
+  <app-kpi icon="square_foot" color="teal" label="report.avgPerSpray"
+    [value]="t.sprays ? (t.guntha / t.sprays | guntha) + ' ' + ('plot.guntha' | transloco) : '—'"
+    [sub]="t.sprays ? (t.amount / t.sprays | inr) + ' ' + ('report.perSpray' | transloco) : ''" />
+  <app-kpi icon="pending_actions" color="red" tone="gave" label="report.unpaidPeriod"
+    [value]="(t.amount - t.received > 0 ? t.amount - t.received : 0) | inr" [sub]="'report.unpaidHint' | transloco" />
+</app-kpi-grid>
+
+<!-- Monthly table -->
+<section class="section">
+  <div class="sec-head">
+    <h2>{{ 'report.monthly' | transloco }}</h2>
+    <span class="muted small">{{ months().length }} {{ 'report.monthsCount' | transloco }}</span>
+  </div>
+  <app-responsive-table [columns]="monthCols" [rows]="months()" [footer]="totalRow()" [paginate]="false" emptyKey="common.noData" />
+</section>
+
+<!-- Per driver -->
+<section class="section">
+  <div class="sec-head">
+    <h2>{{ 'report.perDriver' | transloco }}</h2>
+    <a mat-button routerLink="/owner/drivers" class="no-print">{{ 'nav.drivers' | transloco }}<mat-icon iconPositionEnd>chevron_right</mat-icon></a>
+  </div>
+  <app-responsive-table
+    [columns]="driverCols"
+    [rows]="drivers()"
+    [footer]="driverTotal()"
+    [paginate]="false"
+    [clickable]="true"
+    (rowClick)="openDriver($event)"
+    emptyKey="driver.none"
+  />
+</section>

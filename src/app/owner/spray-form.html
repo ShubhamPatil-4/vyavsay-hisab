@@ -1,0 +1,266 @@
+<app-page-shell
+  [title]="(existing() ? 'spray.edit' : 'spray.add') | transloco"
+  [subtitle]="'sf.subtitle' | transloco"
+  [back]="true"
+  [loading]="loading()"
+>
+  @if (!loading()) {
+    @if (readOnly()) {
+      <p class="banner gave"><mat-icon>lock</mat-icon>{{ 'season.closedReadOnly' | transloco }}</p>
+    }
+    @if (!ratesSvc.openSeason() && !existing()) {
+      <p class="banner gave"><mat-icon>warning</mat-icon>{{ 'season.noneOpen' | transloco }}</p>
+    }
+
+    <form class="layout" (ngSubmit)="save()">
+      <!-- ================= LEFT: the form in steps ================= -->
+      <div class="steps">
+        <!-- 1. Farmer & date -->
+        <section class="card step">
+          <header class="step-head">
+            <span class="num">1</span>
+            <div>
+              <h2>{{ 'sf.s1' | transloco }}</h2>
+              <p class="muted small">{{ 'sf.s1Hint' | transloco }}</p>
+            </div>
+          </header>
+          <div class="grid-2">
+            <app-farmer-picker [value]="farmer()" (valueChange)="onFarmer($event)" [touched]="submitted()" [disabled]="readOnly()" />
+            <app-date-field [value]="sprayDate()" (valueChange)="sprayDate.set($event)" [disabled]="readOnly()" [showError]="submitted()" />
+          </div>
+          @if (farmer(); as f) {
+            <div class="farmer-chip">
+              <span class="avatar">{{ f.name | initials }}</span>
+              <span class="who"><strong>{{ f.name }}</strong><small class="muted">{{ f.village }}{{ f.mobile ? ' · ' + f.mobile : '' }}</small></span>
+            </div>
+          }
+        </section>
+
+        <!-- 2. Plot -->
+        <section class="card step" [class.disabled]="!farmer()">
+          <header class="step-head">
+            <span class="num">2</span>
+            <div>
+              <h2>{{ 'sf.s2' | transloco }}</h2>
+              <p class="muted small">{{ (farmer() ? 'sf.s2Hint' : 'sf.pickFarmerFirst') | transloco }}</p>
+            </div>
+          </header>
+          @if (farmer()) {
+            <div class="plots" role="radiogroup" [attr.aria-label]="'spray.plot' | transloco">
+              @for (p of plots(); track p.id) {
+                <button
+                  type="button"
+                  class="plot-card"
+                  role="radio"
+                  [attr.aria-checked]="plotSel() === p.id"
+                  [class.selected]="plotSel() === p.id"
+                  (click)="selectPlot(p.id)"
+                  [disabled]="readOnly()"
+                >
+                  <span class="plot-top">
+                    <strong>{{ p.name }}</strong>
+                    <mat-icon class="tick">{{ plotSel() === p.id ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
+                  </span>
+                  <span class="plot-g">{{ plotGuntha(p) | guntha }} <small>{{ 'plot.guntha' | transloco }}</small></span>
+                  <small class="muted">
+                    @if (p.gunthaDirect) {
+                      {{ 'plot.direct' | transloco }}
+                    } @else {
+                      {{ p.plants }} {{ 'plot.plants' | transloco }} · {{ p.rowFt }}×{{ p.plantFt }} {{ 'plot.ft' | transloco }}
+                    }
+                  </small>
+                  @if (p.nextDue) {
+                    <span class="badge" [class.gave]="p.nextDue <= today">{{ 'plot.nextDue' | transloco }}: {{ p.nextDue | sdate }}</span>
+                  }
+                </button>
+              } @empty {
+                <p class="form-error">{{ 'plot.noneAddFirst' | transloco }}</p>
+              }
+            </div>
+            @if (submitted() && !plotSel()) {
+              <p class="form-error">{{ 'spray.pickPlot' | transloco }}</p>
+            }
+          }
+        </section>
+
+        <!-- 3. Spray details -->
+        <section class="card step">
+          <header class="step-head">
+            <span class="num">3</span>
+            <div>
+              <h2>{{ 'sf.s3' | transloco }}</h2>
+              <p class="muted small">{{ 'sf.s3Hint' | transloco }}</p>
+            </div>
+          </header>
+
+          <div class="field-label">{{ 'spray.driver' | transloco }}</div>
+          <mat-chip-listbox
+            class="drivers"
+            [value]="driverSel()"
+            (change)="driverSel.set($event.value ?? '')"
+            [disabled]="readOnly()"
+            [attr.aria-label]="'spray.driver' | transloco"
+          >
+            @for (d of people.drivers(); track d.id) {
+              <mat-chip-option [value]="d.id"><mat-icon matChipAvatar>agriculture</mat-icon>{{ d.name }}</mat-chip-option>
+            }
+            <mat-chip-option value="">{{ 'sf.noDriver' | transloco }}</mat-chip-option>
+          </mat-chip-listbox>
+
+          <div class="grid-2 mt">
+            <mat-form-field>
+              <mat-label>{{ 'spray.medicine' | transloco }}</mat-label>
+              <mat-icon matPrefix class="pre">science</mat-icon>
+              <input
+                matInput
+                name="medicine"
+                [ngModel]="medicine()"
+                (ngModelChange)="medicine.set($event)"
+                [matAutocomplete]="medAuto"
+                maxlength="120"
+                autocomplete="off"
+              />
+              <mat-autocomplete #medAuto="matAutocomplete" (optionSelected)="medicine.set($event.option.value)">
+                @for (m of medicineOptions(); track m) {
+                  <mat-option [value]="m">{{ m }}</mat-option>
+                }
+              </mat-autocomplete>
+              <mat-hint>{{ 'sf.medicineHint' | transloco }}</mat-hint>
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>{{ 'spray.gunthaOverride' | transloco }}</mat-label>
+              <mat-icon matPrefix class="pre">square_foot</mat-icon>
+              <input
+                matInput
+                type="number"
+                inputmode="decimal"
+                min="0"
+                name="guntha"
+                [placeholder]="(base().guntha | guntha)"
+                [ngModel]="gunthaOverride()"
+                (ngModelChange)="gunthaOverride.set(num($event))"
+              />
+              @if (gunthaOverride() != null) {
+                <button mat-icon-button matSuffix type="button" (click)="gunthaOverride.set(null)" [attr.aria-label]="'sf.resetGuntha' | transloco">
+                  <mat-icon>undo</mat-icon>
+                </button>
+              }
+              <mat-hint>{{ 'spray.gunthaHint' | transloco: { g: (base().guntha | guntha) } }}</mat-hint>
+            </mat-form-field>
+          </div>
+
+          <mat-form-field class="full mt">
+            <mat-label>{{ 'common.note' | transloco }}</mat-label>
+            <mat-icon matPrefix class="pre">notes</mat-icon>
+            <input matInput name="note" [ngModel]="note()" (ngModelChange)="note.set($event)" maxlength="200" />
+          </mat-form-field>
+        </section>
+
+        <!-- 4. Status & next spray -->
+        <section class="card step">
+          <header class="step-head">
+            <span class="num">4</span>
+            <div>
+              <h2>{{ 'sf.s4' | transloco }}</h2>
+              <p class="muted small">{{ 'sf.s4Hint' | transloco }}</p>
+            </div>
+          </header>
+          <div class="status-cards" role="radiogroup" [attr.aria-label]="'spray.status' | transloco">
+            <button type="button" role="radio" class="status-card" [class.selected]="status() === 'done'" [attr.aria-checked]="status() === 'done'" (click)="status.set('done')" [disabled]="readOnly()">
+              <mat-icon class="got">check_circle</mat-icon>
+              <span><strong>{{ 'spray.statuses.done' | transloco }}</strong><small class="muted">{{ 'sf.doneHint' | transloco }}</small></span>
+            </button>
+            <button type="button" role="radio" class="status-card" [class.selected]="status() === 'planned'" [attr.aria-checked]="status() === 'planned'" (click)="status.set('planned')" [disabled]="readOnly()">
+              <mat-icon class="plan">schedule</mat-icon>
+              <span><strong>{{ 'spray.statuses.planned' | transloco }}</strong><small class="muted">{{ 'sf.plannedHint' | transloco }}</small></span>
+            </button>
+          </div>
+
+          <div class="next">
+            <div class="next-row">
+              <span>{{ 'spray.repeatDays' | transloco }}</span>
+              <mat-button-toggle-group [value]="repeatDays()" (change)="repeatDays.set($event.value)" [disabled]="readOnly()" hideSingleSelectionIndicator>
+                <mat-button-toggle [value]="6">6 {{ 'sf.days' | transloco }}</mat-button-toggle>
+                <mat-button-toggle [value]="7">7 {{ 'sf.days' | transloco }}</mat-button-toggle>
+              </mat-button-toggle-group>
+            </div>
+            @if (!existing()) {
+              <mat-checkbox [checked]="alsoNext()" (change)="alsoNext.set($event.checked)">
+                {{ 'spray.alsoNext' | transloco: { n: repeatDays(), date: (nextDate() | sdate) } }}
+              </mat-checkbox>
+            }
+          </div>
+        </section>
+
+        @if (existing() && !readOnly()) {
+          <div class="danger">
+            <button mat-stroked-button type="button" class="gave" (click)="remove()"><mat-icon>delete</mat-icon>{{ 'sf.delete' | transloco }}</button>
+          </div>
+        }
+      </div>
+
+      <!-- ================= RIGHT: live bill summary ================= -->
+      <aside class="summary card">
+        <h2>{{ 'sf.summary' | transloco }}</h2>
+        <div class="sum-who">
+          @if (farmer(); as f) {
+            <strong>{{ f.name }}</strong>
+            <span class="muted">{{ plot()?.name ?? ('sf.noPlot' | transloco) }} · {{ sprayDate() | sdate }}</span>
+          } @else {
+            <span class="muted">{{ 'sf.pickFarmerFirst' | transloco }}</span>
+          }
+        </div>
+
+        <div class="big-amt">
+          <span class="muted small">{{ 'calc.amount' | transloco }}</span>
+          <span class="amount">{{ money().amount | inr }}</span>
+          <span class="muted small">{{ guntha() | guntha }} {{ 'plot.guntha' | transloco }} × ₹{{ rateUsed() }}</span>
+        </div>
+
+        <dl class="lines">
+          <div><dt>{{ 'plot.guntha' | transloco }}</dt><dd>{{ guntha() | guntha }}</dd></div>
+          <div><dt>{{ 'calc.acre' | transloco }}</dt><dd>{{ result().acre | guntha }}</dd></div>
+          <div><dt>{{ 'calc.driver' | transloco }} <small class="muted">(₹{{ driverRateUsed() }}/{{ 'sf.perGuntha' | transloco }})</small></dt><dd>{{ money().driverAmount | inr }}</dd></div>
+          <div class="profit"><dt>{{ 'calc.profit' | transloco }}</dt><dd class="got">{{ money().profit | inr }}</dd></div>
+          <div><dt>{{ 'spray.water' | transloco }}</dt><dd>{{ water() | guntha }}</dd></div>
+          <div>
+            <dt>{{ 'spray.status' | transloco }}</dt>
+            <dd><span class="badge" [class.got]="status() === 'done'">{{ 'spray.statuses.' + status() | transloco }}</span></dd>
+          </div>
+          @if (alsoNext() && !existing()) {
+            <div><dt>{{ 'sf.nextSpray' | transloco }}</dt><dd>{{ nextDate() | sdate }}</dd></div>
+          }
+        </dl>
+        @if (existing()) {
+          <p class="muted small">{{ 'spray.lockedRates' | transloco: { rate: rateUsed(), drate: driverRateUsed() } }}</p>
+        }
+        @if (status() === 'planned') {
+          <p class="muted small note-planned"><mat-icon>info</mat-icon>{{ 'sf.plannedNote' | transloco }}</p>
+        }
+
+        @if (!screen.isPhone()) {
+          <button mat-flat-button class="btn-gave big save" type="submit" [disabled]="busy() || readOnly()">
+            <mat-icon>save</mat-icon>{{ (existing() ? 'sf.update' : 'sf.save') | transloco }}
+          </button>
+          @if (submitted() && !canSave()) {
+            <p class="form-error small">{{ 'sf.missing' | transloco }}</p>
+          }
+        }
+      </aside>
+
+      <!-- Phone: sticky save bar above the bottom navigation -->
+      @if (screen.isPhone()) {
+        <div class="save-bar">
+          <span class="sb-amt">
+            <small class="muted">{{ 'calc.amount' | transloco }}</small>
+            <strong>{{ money().amount | inr }}</strong>
+          </span>
+          <button mat-flat-button class="btn-gave big" type="submit" [disabled]="busy() || readOnly()">
+            <mat-icon>save</mat-icon>{{ (existing() ? 'sf.update' : 'sf.save') | transloco }}
+          </button>
+        </div>
+      }
+    </form>
+  }
+</app-page-shell>

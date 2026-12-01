@@ -1,0 +1,95 @@
+<header class="app-bar" role="banner">
+  <a class="brand" routerLink="/owner">
+    <span class="brand-logo"><mat-icon aria-hidden="true">agriculture</mat-icon></span>
+    <span class="brand-text">{{ title() || ('app.name' | transloco) }}</span>
+    @if (demo) {
+      <span class="demo-chip">{{ 'demo.badge' | transloco }}</span>
+    }
+  </a>
+  <span class="spacer"></span>
+  <div class="bar-pill">
+    <app-lang-toggle />
+    <button
+      mat-icon-button
+      type="button"
+      class="theme-btn"
+      (click)="theme.toggle()"
+      [matTooltip]="(theme.theme() === 'dark' ? 'theme.light' : 'theme.dark') | transloco"
+      [attr.aria-label]="(theme.theme() === 'dark' ? 'theme.light' : 'theme.dark') | transloco"
+    >
+      <mat-icon>{{ theme.theme() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
+    <button mat-icon-button [matMenuTriggerFor]="profileMenu" [attr.aria-label]="'nav.profile' | transloco" class="avatar-btn">
+      <span class="avatar small">{{ auth.profile()?.name | initials }}</span>
+    </button>
+  </div>
+  <mat-menu #profileMenu="matMenu" xPosition="before">
+    <div class="menu-head">
+      <strong>{{ auth.profile()?.name }}</strong>
+      <small>{{ auth.profile()?.username }} · {{ 'role.' + auth.profile()?.role | transloco }}</small>
+    </div>
+    <mat-divider />
+    <button mat-menu-item (click)="theme.set('light')">
+      <mat-icon>light_mode</mat-icon><span>{{ 'theme.light' | transloco }}</span>
+      @if (theme.theme() === 'light') {
+        <mat-icon class="check">check</mat-icon>
+      }
+    </button>
+    <button mat-menu-item (click)="theme.set('dark')">
+      <mat-icon>dark_mode</mat-icon><span>{{ 'theme.dark' | transloco }}</span>
+      @if (theme.theme() === 'dark') {
+        <mat-icon class="check">check</mat-icon>
+      }
+    </button>
+    <mat-divider />
+    <button mat-menu-item (click)="changePassword()">
+      <mat-icon>password</mat-icon><span>{{ 'auth.changePassword' | transloco }}</span>
+    </button>
+    <button mat-menu-item (click)="logout()">
+      <mat-icon>logout</mat-icon><span>{{ 'auth.logout' | transloco }}</span>
+    </button>
+  </mat-menu>
+</header>
+
+@if (!screen.isPhone()) {
+  <!-- Tablet + desktop: floating rounded icon sidebar (labels as tooltips) -->
+  <nav class="rail" [attr.aria-label]="'nav.menu' | transloco">
+    @for (n of nav(); track n.path) {
+      <a
+        class="rail-item"
+        [routerLink]="n.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: !!n.exact }"
+        [matTooltip]="n.label | transloco"
+        matTooltipPosition="right"
+        [attr.aria-label]="n.label | transloco"
+      >
+        <mat-icon>{{ n.icon }}</mat-icon>
+      </a>
+    }
+  </nav>
+  <main class="content with-rail"><router-outlet /></main>
+} @else {
+  <main class="content phone"><router-outlet /></main>
+  <nav class="bottom-nav" [attr.aria-label]="'nav.menu' | transloco">
+    @for (n of bottomItems(); track n.path) {
+      <a class="bn-item" [routerLink]="n.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !!n.exact }">
+        <mat-icon>{{ n.icon }}</mat-icon>
+        <span>{{ n.label | transloco }}</span>
+      </a>
+    }
+    @if (moreItems().length) {
+      <button class="bn-item" type="button" [class.active]="moreActive()" [matMenuTriggerFor]="moreMenu">
+        <mat-icon>more_horiz</mat-icon>
+        <span>{{ 'nav.more' | transloco }}</span>
+      </button>
+      <mat-menu #moreMenu="matMenu" yPosition="above">
+        @for (n of moreItems(); track n.path) {
+          <a mat-menu-item [routerLink]="n.path">
+            <mat-icon>{{ n.icon }}</mat-icon><span>{{ n.label | transloco }}</span>
+          </a>
+        }
+      </mat-menu>
+    }
+  </nav>
+}

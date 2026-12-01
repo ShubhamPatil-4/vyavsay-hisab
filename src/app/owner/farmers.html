@@ -1,0 +1,96 @@
+<!-- Header -->
+<div class="head">
+  <div class="titles">
+    <h1>{{ 'nav.farmers' | transloco }}</h1>
+    <p class="muted">{{ 'fl.subtitle' | transloco }}</p>
+  </div>
+  <button mat-flat-button class="big add-btn" (click)="add()"><mat-icon>person_add</mat-icon>{{ 'farmer.add' | transloco }}</button>
+</div>
+
+<!-- Summary strip -->
+<app-kpi-grid [cols]="3">
+  <app-kpi icon="groups" color="blue" label="fl.total" [value]="totalFarmers() ?? '—'" />
+  <app-kpi icon="pending_actions" color="red" tone="gave" label="dash.pendingFarmers" [value]="pendingAll() === null ? '—' : (pendingAll() | inr)" />
+  <app-kpi icon="person_alert" color="orange" label="fl.withDues" [value]="dueCount() + ' / ' + rows().length" />
+</app-kpi-grid>
+
+<!-- Toolbar: search + filter + sort -->
+<section class="toolbar card">
+  <mat-form-field class="search">
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput [ngModel]="q()" (ngModelChange)="search$.next($event)" [placeholder]="'farmer.search' | transloco" autocomplete="off" />
+    @if (q()) {
+      <button mat-icon-button matSuffix (click)="clearSearch()" [attr.aria-label]="'range.clear' | transloco"><mat-icon>close</mat-icon></button>
+    }
+  </mat-form-field>
+  <mat-chip-listbox class="filters" [value]="filter()" (change)="filter.set($event.value ?? 'all')" hideSingleSelectionIndicator>
+    <mat-chip-option value="all">{{ 'common.all' | transloco }} · {{ rows().length }}</mat-chip-option>
+    <mat-chip-option value="due">{{ 'fl.due' | transloco }} · {{ dueCount() }}</mat-chip-option>
+    <mat-chip-option value="paid">{{ 'farmer.settled' | transloco }} · {{ paidCount() }}</mat-chip-option>
+  </mat-chip-listbox>
+  <mat-button-toggle-group class="sort" [value]="sort()" (change)="sort.set($event.value)" hideSingleSelectionIndicator [attr.aria-label]="'fl.sort' | transloco">
+    <mat-button-toggle value="name"><mat-icon>sort_by_alpha</mat-icon>{{ 'common.name' | transloco }}</mat-button-toggle>
+    <mat-button-toggle value="due"><mat-icon>trending_down</mat-icon>{{ 'fl.highestDue' | transloco }}</mat-button-toggle>
+  </mat-button-toggle-group>
+</section>
+
+<div class="loader">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>
+
+<!-- Farmer cards -->
+<div class="list">
+  @for (f of view(); track f.id) {
+    @let b = balances()[f.id];
+    <article class="fcard card" [class.due]="b > 0">
+      <a class="main" [routerLink]="['/owner/farmers', f.id]">
+        <span class="avatar">{{ f.name | initials }}</span>
+        <span class="who">
+          <strong>{{ f.name }}</strong>
+          <small class="muted"><mat-icon>location_on</mat-icon>{{ f.village }}</small>
+          @if (f.mobile) {
+            <small class="muted"><mat-icon>call</mat-icon>{{ f.mobile }}</small>
+          }
+        </span>
+        <span class="bal">
+          @if (b === undefined) {
+            <span class="pill">…</span>
+          } @else if (b > 0) {
+            <small>{{ 'farmer.youWillGet' | transloco }}</small>
+            <span class="pill gave num">{{ b | inr }}</span>
+          } @else if (b < 0) {
+            <small>{{ 'farmer.advance' | transloco }}</small>
+            <span class="pill got num">{{ -b | inr }}</span>
+          } @else {
+            <span class="pill got"><mat-icon>check_circle</mat-icon>{{ 'farmer.settled' | transloco }}</span>
+          }
+        </span>
+      </a>
+      <div class="actions">
+        <button mat-button class="gave" (click)="addSpray(f)"><mat-icon>water_drop</mat-icon>{{ 'spray.youGave' | transloco }}</button>
+        <button mat-button class="got" (click)="gotPayment(f)"><mat-icon>payments</mat-icon>{{ 'spray.youGot' | transloco }}</button>
+        <span class="spacer"></span>
+        @if (f.mobile) {
+          <a mat-icon-button [href]="'tel:' + f.mobile" [matTooltip]="'common.call' | transloco" [attr.aria-label]="'common.call' | transloco"><mat-icon>call</mat-icon></a>
+          <a mat-icon-button [href]="whatsapp(f)" target="_blank" rel="noopener" matTooltip="WhatsApp" aria-label="WhatsApp"><mat-icon>chat</mat-icon></a>
+        }
+        <a mat-icon-button [routerLink]="['/owner/farmers', f.id]" [matTooltip]="'fl.open' | transloco" [attr.aria-label]="'fl.open' | transloco"><mat-icon>chevron_right</mat-icon></a>
+      </div>
+    </article>
+  } @empty {
+    @if (!loading()) {
+      <div class="empty-state card">
+        <mat-icon>{{ q() || filter() !== 'all' ? 'search_off' : 'group_add' }}</mat-icon>
+        <p>{{ (q() || filter() !== 'all' ? 'fl.noMatch' : 'farmer.none') | transloco }}</p>
+        @if (!q() && filter() === 'all') {
+          <button mat-flat-button (click)="add()"><mat-icon>person_add</mat-icon>{{ 'farmer.add' | transloco }}</button>
+        }
+      </div>
+    }
+  }
+</div>
+@if (hasMore() && !q()) {
+  <div class="more"><button mat-stroked-button (click)="loadMore()">{{ 'common.loadMore' | transloco }}</button></div>
+}

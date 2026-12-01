@@ -1,0 +1,185 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  h1 {
+    margin: 0;
+  }
+  p {
+    margin: 2px 0 0;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .add-btn {
+    width: 100%;
+  }
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 14px;
+}
+
+.search {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.filters ::ng-deep .mdc-evolution-chip-set__chips {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sort mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+  vertical-align: -3px;
+}
+
+.loader {
+  height: 4px;
+  margin: 8px 0;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+}
+
+.fcard {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border-left: 4px solid var(--app-got);
+  &.due {
+    border-left-color: var(--app-gave);
+  }
+}
+
+.main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 10px;
+  color: inherit;
+  text-decoration: none;
+  min-height: 72px;
+  &:hover strong {
+    color: var(--app-primary-strong);
+  }
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 1px;
+  strong {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+  small {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 13px;
+  }
+  mat-icon {
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.bal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex: 0 0 auto;
+  text-align: right;
+  small {
+    font-size: 12px;
+    color: var(--app-muted);
+  }
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 15px;
+  background: var(--icon-tile);
+  white-space: nowrap;
+  &.gave {
+    background: var(--app-gave-soft);
+    color: var(--app-gave);
+  }
+  &.got {
+    background: var(--app-got-soft);
+    color: var(--app-got);
+  }
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border-top: 1px solid var(--card-border);
+  background: color-mix(in srgb, var(--app-surface) 60%, transparent);
+  button[mat-button] {
+    min-height: 40px;
+  }
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 16px;
+  color: var(--app-muted);
+  text-align: center;
+  mat-icon {
+    font-size: 44px;
+    width: 44px;
+    height: 44px;
+    color: var(--app-accent);
+  }
+  p {
+    margin: 0;
+  }
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  margin: 14px 0;
+}

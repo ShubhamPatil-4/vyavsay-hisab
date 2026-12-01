@@ -1,0 +1,119 @@
+rules_version = '2';
+
+// Spray Hisab — single-admin app. Only the active owner can read or write data.
+// Farmers and drivers are records, not users.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function me() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function isOwner() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && me().role == 'owner'
+        && me().active == true;
+    }
+    function setupDone() {
+      return exists(/databases/$(database)/documents/settings/setup);
+    }
+    // The one-time /setup batch: settings/setup does not exist yet and is being created by this user.
+    function isSetupBatch() {
+      return signedIn()
+        && !setupDone()
+        && getAfter(/databases/$(database)/documents/settings/setup).data.ownerUid == request.auth.uid;
+    }
+    function seasonOpen(id) {
+      return id is string
+        && exists(/databases/$(database)/documents/seasons/$(id))
+        && get(/databases/$(database)/documents/seasons/$(id)).data.status == 'open';
+    }
+    function validMoney(d) {
+      return d.amount is number && d.amount >= 0;
+    }
+    function validSpray(d) {
+      return validMoney(d)
+        && d.driverAmount is number && d.driverAmount >= 0
+        && d.guntha is number && d.guntha >= 0
+        && d.status in ['planned', 'done']
+        && d.date is string && d.farmerId is string && d.plotId is string;
+    }
+    function validPayment(d) {
+      return validMoney(d)
+        && d.type in ['farmer-in', 'driver-out']
+        && d.mode in ['cash', 'upi', 'bank']
+        && d.date is string && d.personId is string;
+    }
+
+    // ---- users ----
+    match /users/{uid} {
+      allow read: if isOwner() || (signedIn() && request.auth.uid == uid);
+      allow create: if isSetupBatch()
+        && uid == request.auth.uid
+        && request.resource.data.role == 'owner'
+        && request.resource.data.active == true;
+      // The owner may edit their own name / language but never their role or active flag.
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'lang', 'updatedAt', 'updatedBy']);
+      allow delete: if false;
+    }
+
+    // ---- settings ----
+    // settings/setup is public so the login/setup page can tell whether setup is done.
+    match /settings/setup {
+      allow get: if true;
+      allow create: if isSetupBatch() && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+    match /settings/{id} {
+      allow read: if id != 'setup' && isOwner();
+      allow create: if id != 'setup' && (isOwner() || (isSetupBatch() && id in ['app', 'rates']));
+      allow update: if id != 'setup' && isOwner();
+      allow delete: if false;
+    }
+
+    // ---- master data ----
+    match /farmers/{id} {
+      allow read, write: if isOwner();
+    }
+    match /drivers/{id} {
+      allow read, write: if isOwner();
+    }
+    match /plots/{id} {
+      allow read, write: if isOwner();
+    }
+
+    // ---- seasons: a closed season can never be reopened or changed ----
+    match /seasons/{id} {
+      allow read: if isOwner();
+      allow create: if isOwner() && request.resource.data.status == 'open';
+      allow update: if isOwner() && resource.data.status == 'open';
+      allow delete: if false;
+    }
+
+    // ---- sprays & payments: writes only inside an open season ----
+    match /sprays/{id} {
+      allow read: if isOwner();
+      allow create: if isOwner() && validSpray(request.resource.data) && seasonOpen(request.resource.data.seasonId);
+      allow update: if isOwner() && validSpray(request.resource.data)
+        && seasonOpen(resource.data.seasonId) && seasonOpen(request.resource.data.seasonId);
+      allow delete: if isOwner() && seasonOpen(resource.data.seasonId);
+    }
+    match /payments/{id} {
+      allow read: if isOwner();
+      allow create: if isOwner() && validPayment(request.resource.data) && seasonOpen(request.resource.data.seasonId);
+      allow update: if isOwner() && validPayment(request.resource.data)
+        && seasonOpen(resource.data.seasonId) && seasonOpen(request.resource.data.seasonId);
+      allow delete: if isOwner() && seasonOpen(resource.data.seasonId);
+    }
+
+    // ---- default deny ----
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

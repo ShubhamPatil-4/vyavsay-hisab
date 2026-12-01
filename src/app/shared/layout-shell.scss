@@ -1,0 +1,246 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+/* ---------- Top bar (light, like the reference design) ---------- */
+.app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 64px;
+  padding: 0 12px;
+  background: color-mix(in srgb, var(--app-bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--app-border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--app-text);
+  text-decoration: none;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.brand-logo {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
+}
+
+.brand-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.demo-chip {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffd54f;
+  color: #3a2b00;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+/* Rounded pill holding language / theme / profile (top-right of the reference) */
+.bar-pill {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 6px;
+  border-radius: 999px;
+  background: var(--rail-bg);
+  border: 1px solid var(--app-border);
+  box-shadow: var(--card-shadow);
+}
+
+.avatar-btn .avatar {
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
+}
+
+.menu-head {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px 12px;
+  gap: 2px;
+  small {
+    color: var(--app-muted);
+  }
+}
+
+.check {
+  margin-left: auto;
+  color: var(--app-got);
+}
+
+/* ---------- Content ---------- */
+.content {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 16px 12px 24px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.content.with-rail {
+  max-width: none;
+  padding: 20px 28px 32px 106px;
+}
+/* keep very wide screens readable */
+.content.with-rail > * {
+  display: block;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+/* ---------- Floating rounded icon sidebar (tablet + desktop) ---------- */
+.rail {
+  position: fixed;
+  z-index: 15;
+  top: 76px;
+  left: 14px;
+  bottom: 14px;
+  width: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-width: none;
+  background: var(--rail-bg);
+  border: 1px solid var(--app-border);
+  border-radius: 22px;
+  box-shadow: var(--rail-shadow);
+}
+
+.rail-item {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--app-muted);
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+  &:hover {
+    background: var(--icon-tile);
+    color: var(--app-text);
+  }
+  &.active {
+    background: var(--app-accent-soft);
+    color: var(--app-accent);
+    &::before {
+      content: '';
+      position: absolute;
+      left: -10px;
+      top: 10px;
+      bottom: 10px;
+      width: 3px;
+      border-radius: 3px;
+      background: var(--app-accent);
+    }
+  }
+}
+
+/* ---------- Phone bottom navigation ---------- */
+.content.phone {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: space-around;
+  background: var(--rail-bg);
+  border-top: 1px solid var(--app-border);
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: 0 -2px 10px rgb(0 0 0 / 6%);
+}
+
+.bn-item {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 60px;
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: var(--app-muted);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  &.active {
+    color: var(--app-accent);
+    font-weight: 600;
+    mat-icon {
+      background: var(--app-accent-soft);
+      border-radius: 16px;
+      width: 52px;
+    }
+  }
+  span {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .app-bar {
+    height: 58px;
+    padding: 0 8px;
+  }
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+  }
+  .bar-pill {
+    padding: 2px;
+  }
+  /* theme switch stays in the profile menu on phones */
+  .theme-btn {
+    display: none;
+  }
+  .brand {
+    font-size: 15px;
+    gap: 8px;
+  }
+}

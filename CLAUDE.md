@@ -1,0 +1,66 @@
+# CLAUDE.md — Spray Hisab (फवारणी हिशोब)
+
+## Working rules (from the user)
+- **Never run git commands** (no commit, push, add, reset). Only write code; the user does git.
+- **Single login: the owner (admin)** via **username + password**. No OTP/SMS, no farmer/driver logins or portals.
+
+## Stack
+Angular 21 (standalone, zoneless, signals, `@if/@for`, strict) · Angular Material M3 · `@angular/fire` 21 + Firebase 12 (Auth email/password, Firestore with persistent multi-tab cache) · Transloco (`src/assets/i18n/mr.json` default, `en.json`) · SheetJS `xlsx` · jsPDF + autotable (Noto Sans Devanagari embedded from `src/assets/fonts`) · Vitest (Angular unit-test builder) · `@firebase/rules-unit-testing` · Playwright.
+Angular 21, not 22: `@angular/fire` does not support 22 yet. No SSR, no PWA, no Cloud Functions/Storage — must stay on the free Spark plan.
+
+## Commands (run in `vyavsay-hisab/vyavsay-hisab`)
+- `npm run emulators` — Auth :9099 + Firestore :8080 (+ UI :4000), data in `./emulator-data`. Needs Java 21.
+- `npm start` / `npm run demo` — **demo mode**: no Firebase/Java; in-memory `DemoStore` (localStorage) with sample data; login `admin` / `admin123`. Switch is `environment.demo` → `DbService`/`AuthService` branch on it.
+- `npm run start:emulators` — dev server against the emulators (environment.emulators.ts).
+- `npm run start:live` — dev server against the REAL Firebase project (environment.ts, `patil-farm-f7bfa`).
+- `npm run deploy:db` — deploy `firestore.rules` + `firestore.indexes.json` only. Collections need no creation (made on first write).
+- `npm run build` — production build → `dist/vyavsay-hisab/browser` (prod env → real project).
+- `npm test` — unit tests. **On Windows run from an uppercase `D:\` path (PowerShell)**; lowercase `d:` breaks Vitest ("failed to find the runner").
+- `npm run test:rules` — rules tests via `firebase emulators:exec`.
+- `npm run e2e` — Playwright overflow tests (360 / 1440 px), runs on demo mode.
+- `npm run reset-password -- <username> <newPassword>` — Admin SDK script; key in `scripts/service-account.key.json` (git-ignored).
+
+## Structure
+```
+src/app/core/     models.ts, calc.service.ts(+spec), db.service.ts (Firestore helper: injection context, audit stamps,
+                  pagination, aggregation sums, offline-aware writes), auth.service.ts, role.guard.ts, rates.service.ts
+                  (settings + open season), people.service.ts (farmers/drivers/plots), spray.service.ts (sprays+payments),
+                  balance.service.ts (aggregations), export.service.ts, lang.service.ts, date.util.ts, firebase.config.ts
+src/app/shared/   layout-shell (bottom nav / rail / drawer), responsive-table (cards on phone, mat-table otherwise),
+                  page-shell, pipes.ts (inr, guntha, sdate, initials), confirm-dialog, ui.service (dialogs/toasts),
+                  lang-toggle, farmer-picker, date-range, field-error, screen.service (breakpoints)
+src/app/auth/     login, setup (one-time owner creation), change-password
+src/app/owner/    dashboard, calculator, calc-result, farmers, farmer-detail (+ledger.ts), farmer-form (PersonForm for
+                  farmer/driver), plot-form, spray-form, sprays, payments, payment-form, drivers, driver-detail,
+                  reports, seasons, settings, owner.routes.ts
+firestore.rules, firestore.indexes.json, firebase.json, .firebaserc, tests/rules/, e2e/, scripts/
+```
+
+## Calculation rules (CalcService — keep pure, keep tested)
+spacing = rowFt×plantFt; guntha = gunthaDirect>0 ? gunthaDirect : plants×spacing÷sqftPerGuntha (2 dp); acre = guntha÷40;
+amount = round(guntha×rate); driverAmount = round(guntha×driverRate); profit = amount−driverAmount;
+water = plants×waterMult×waterFactor+pumpExtra (0 plants → 0, 2 dp); nextDue = date+repeatDays.
+Required test: 430 plants 4×7 → 11.06 g, ₹498, ₹55, ₹443, 48 L; direct 40 → ₹1800 / ₹200.
+**Rate locking:** sprays store rate, driverRate, amounts, water, repeatDays; never recompute saved sprays from settings.
+
+## Data conventions
+- Query only via `DbService` builders `where/orderBy/limit` (from `db.service.ts`, NOT `@angular/fire/firestore`) so demo mode keeps working; batches via `db.commit(b => …)`; timestamps via `db.now()`.
+- Every write goes through `DbService` (`create/update/merge/batch` + `stampCreate/stampUpdate`) → `createdAt/updatedAt/createdBy/updatedBy/business:'spray'`.
+- Dates are local `'YYYY-MM-DD'` strings; display with `sdate` pipe (`21 Nov 26`). Money with `inr` pipe (`₹ 24,390`, en-IN, Western digits).
+- Sprays denormalize farmerName, village, plotName, driverName. Sprays/payments carry `seasonId` (open season required to write).
+- Balances only via aggregation (`BalanceService`); lists via `DbService.page` (30 rows, cursor). Never load whole collections (except backup).
+- Plot `lastSprayDate/nextDue` are recomputed by `SprayService.recomputePlot` after spray save/delete/done.
+- New composite queries → add to `firestore.indexes.json`.
+
+## UI conventions
+- All visible text via Transloco keys; add every key to **both** `mr.json` and `en.json` (`app.spec.ts` checks parity).
+- Mobile-first; breakpoints phone <600, tablet 600–1023, desktop ≥1024 (`ScreenService`). No Bootstrap/Tailwind.
+- **Look (user's choice):** soft white/rose cards (`--card-bg`, `--card-border`, `--card-shadow`), stat cards with round `.stat-icon` badges, dashboard "Welcome back 👋" + Quick Access cards.
+- **Navigation (user's choice, overrides the spec's 240 px drawer):** floating rounded icon-only sidebar with tooltips on tablet AND desktop; bottom nav on phones.
+- **Theme:** `ThemeService` — always starts LIGHT (ignores OS dark mode); dark only via `html.dark-theme`, toggled from the profile menu / top-bar button, saved in localStorage. Never reintroduce `prefers-color-scheme`.
+- **Reuse, don't repeat (user's rule):** every data table = `<app-responsive-table>` (columns via `Col<T>[]`; `footer` for a totals row, `paginate`, `hasMore`/`loadMore`, `rowActions`, `rowClick`). Every KPI / stat card = `<app-kpi>` inside `<app-kpi-grid [cols]>` (shared/kpi.ts; `label` is a Transloco key, `value`/`sub` pre-formatted). Never hand-write `<table>` or `.stat` markup in pages.
+- Reports page has **no chart** (user's choice) — tables + KPI cards only. The dashboard keeps its 6-month chart.
+- `ResponsiveTable` row buttons input is `rowActions` — never name an input `actions` (it would match `PageShell`'s `[actions]` content slot).
+- Colours: primary `#0B4FB3`, gave/due red `#B3122A` (`.gave`, `.btn-gave`), got/paid green `#0B7A44` (`.got`, `.btn-got`).
+- Touch targets ≥ 44 px, base font 16 px, no fixed heights on text, no horizontal scroll at 360 px.
+- Confirm before delete (`UiService.confirmDelete`), toast after save (`UiService.saved`).

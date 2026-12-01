@@ -1,0 +1,53 @@
+{
+  "name": "vyavsay-hisab",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "demo": "ng serve --configuration demo",
+    "start:emulators": "ng serve --configuration emulators",
+    "start:live": "ng serve --configuration live",
+    "deploy:db": "firebase deploy --only firestore:rules,firestore:indexes",
+    "emulators": "node scripts/emulators.mjs",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test --watch=false",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-spray-hisab \"vitest run --config tests/rules/vitest.config.mts\"",
+    "e2e": "playwright test",
+    "reset-password": "node scripts/reset-password.mjs",
+    "deploy": "ng build && firebase deploy --only hosting,firestore"
+  },
+  "private": true,
+  "packageManager": "npm@11.19.0",
+  "dependencies": {
+    "@angular/cdk": "^21.2.14",
+    "@angular/common": "^21.2.0",
+    "@angular/compiler": "^21.2.0",
+    "@angular/core": "^21.2.0",
+    "@angular/fire": "^21.0.0",
+    "@angular/forms": "^21.2.0",
+    "@angular/material": "^21.2.14",
+    "@angular/platform-browser": "^21.2.0",
+    "@angular/router": "^21.2.0",
+    "@jsverse/transloco": "^8.4.0",
+    "firebase": "^12.19.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@angular/build": "^21.2.31",
+    "@angular/cli": "^21.2.31",
+    "@angular/compiler-cli": "^21.2.0",
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "@playwright/test": "^1.65.1",
+    "firebase-admin": "^14.5.1",
+    "firebase-tools": "^15.37.0",
+    "jsdom": "^28.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~5.9.2",
+    "vitest": "^4.0.8"
+  }
+}

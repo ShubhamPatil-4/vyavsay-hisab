@@ -1,0 +1,143 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rt-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  border-radius: 14px;
+  padding: 12px 14px;
+  min-width: 0;
+  &.clickable {
+    cursor: pointer;
+  }
+}
+
+.rt-title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-weight: 600;
+  font-size: 16px;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+
+dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  dt {
+    color: var(--app-muted);
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  dd {
+    margin: 0;
+    text-align: right;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.rt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  max-height: 70vh;
+  overflow-y: auto;
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  background: var(--app-surface);
+  box-shadow: var(--card-shadow);
+}
+
+table {
+  width: 100%;
+}
+
+th.mat-mdc-header-cell {
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+td.mat-mdc-cell {
+  font-size: 15px;
+}
+
+.num-col {
+  text-align: right;
+}
+
+/* numeric headers line up with right-aligned numbers */
+/* arrow sits before the label (row-reverse), so 'flex-start' = right edge */
+th.num-col ::ng-deep .mat-sort-header-container {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+tr.no-footer {
+  display: none;
+}
+
+td.foot {
+  font-weight: 700;
+  font-size: 15px;
+  background: var(--app-accent-soft);
+  border-top: 2px solid var(--card-border);
+}
+
+.total-card {
+  background: var(--app-accent-soft);
+  font-weight: 600;
+}
+
+.actions-cell {
+  white-space: nowrap;
+  text-align: right;
+  width: 1%;
+}
+
+tr.clickable {
+  cursor: pointer;
+  &:hover {
+    background: var(--app-primary-soft);
+  }
+}
+
+.empty {
+  text-align: center;
+  padding: 20px;
+  color: var(--app-muted);
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  margin: 12px 0;
+}

@@ -1,0 +1,95 @@
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (screen.isPhone()) {
+  <div class="cards" role="list">
+    @for (row of rows(); track track($index, row)) {
+      <div class="rt-card" role="listitem" [class.clickable]="clickable()" (click)="clickable() && rowClick.emit(row)">
+        @if (primaryCols().length) {
+          <div class="rt-title">
+            @for (c of primaryCols(); track c.key) {
+              <span [class]="c.cls?.(row) ?? ''">{{ text(c, row) }}</span>
+            }
+          </div>
+        }
+        <dl>
+          @for (c of otherCols(); track c.key) {
+            @if (text(c, row)) {
+              <div class="kv">
+                <dt>{{ c.label | transloco }}</dt>
+                <dd [class]="(c.cls?.(row) ?? '') + (isNum(c) ? ' num' : '')">{{ text(c, row) }}</dd>
+              </div>
+            }
+          }
+        </dl>
+        @if (rowActions(); as tpl) {
+          <div class="rt-actions" (click)="$event.stopPropagation()">
+            <ng-container *ngTemplateOutlet="tpl; context: { $implicit: row }" />
+          </div>
+        }
+      </div>
+    } @empty {
+      @if (!loading()) {
+        <p class="empty">{{ emptyKey() | transloco }}</p>
+      }
+    }
+    @if (footer(); as f) {
+      <div class="rt-card total-card" role="listitem">
+        <dl>
+          @for (c of columns(); track c.key) {
+            @if (text(c, f)) {
+              <div class="kv">
+                <dt>{{ c.label | transloco }}</dt>
+                <dd [class]="isNum(c) ? 'num' : ''">{{ text(c, f) }}</dd>
+              </div>
+            }
+          }
+        </dl>
+      </div>
+    }
+  </div>
+} @else {
+  <div class="table-wrap">
+    <table mat-table [dataSource]="ds" matSort>
+      @for (c of columns(); track c.key) {
+        <ng-container [matColumnDef]="c.key">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header [arrowPosition]="isNum(c) ? 'before' : 'after'" [class.num-col]="isNum(c)">
+            {{ c.label | transloco }}
+          </th>
+          <td mat-cell *matCellDef="let row" [class]="(c.cls?.(row) ?? '') + (isNum(c) ? ' num num-col' : '')">
+            {{ text(c, row) }}
+          </td>
+          <td mat-footer-cell *matFooterCellDef [class]="(isNum(c) ? 'num num-col' : '') + ' foot'">
+            @if (footer(); as f) {
+              {{ text(c, f) }}
+            }
+          </td>
+        </ng-container>
+      }
+      <ng-container matColumnDef="__actions">
+        <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">{{ 'common.actions' | transloco }}</span></th>
+        <td mat-cell *matCellDef="let row" class="actions-cell" (click)="$event.stopPropagation()">
+          @if (rowActions(); as tpl) {
+            <ng-container *ngTemplateOutlet="tpl; context: { $implicit: row }" />
+          }
+        </td>
+        <td mat-footer-cell *matFooterCellDef></td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="displayed(); sticky: true"></tr>
+      <!-- footer row must be a direct table child (not inside @if); hidden when no totals -->
+      <tr mat-footer-row *matFooterRowDef="displayed(); sticky: true" [class.no-footer]="!footer()"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayed()" [class.clickable]="clickable()" (click)="clickable() && rowClick.emit(row)"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell empty" [attr.colspan]="displayed().length">{{ loading() ? '' : (emptyKey() | transloco) }}</td>
+      </tr>
+    </table>
+  </div>
+  @if (paginate()) {
+    <mat-paginator [pageSize]="pageSize()" [pageSizeOptions]="[20, 50, 100]" [hidePageSize]="screen.isTablet()" showFirstLastButtons />
+  }
+}
+@if (hasMore()) {
+  <div class="more">
+    <button mat-stroked-button type="button" (click)="loadMore.emit()" [disabled]="loading()">{{ 'common.loadMore' | transloco }}</button>
+  </div>
+}

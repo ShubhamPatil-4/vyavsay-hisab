@@ -1,0 +1,354 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--app-gave-soft);
+  font-weight: 600;
+}
+
+/* Two columns on desktop: form steps | sticky summary */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 1099.98px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.step {
+  padding: 16px 18px;
+  &.disabled {
+    opacity: 0.7;
+  }
+}
+
+.step-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+  h2 {
+    margin: 0;
+    font-size: 17px;
+  }
+  p {
+    margin: 0;
+  }
+}
+
+.num {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
+  font-weight: 700;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 4px 14px;
+  align-items: start;
+}
+
+.mt {
+  margin-top: 12px;
+}
+
+.full {
+  width: 100%;
+}
+
+.pre {
+  color: var(--app-muted);
+  margin: 0 4px 0 8px;
+}
+
+.farmer-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--app-accent-soft);
+  .who {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+}
+
+/* Plot cards */
+.plots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 10px;
+}
+
+.plot-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 2px solid var(--card-border);
+  background: var(--app-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-height: 44px;
+  transition: border-color 0.12s, box-shadow 0.12s;
+  &:hover:not(:disabled) {
+    border-color: var(--app-accent);
+  }
+  &.selected {
+    border-color: var(--app-accent);
+    background: var(--app-accent-soft);
+    box-shadow: 0 4px 14px rgb(179 18 42 / 12%);
+  }
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.plot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  strong {
+    overflow-wrap: anywhere;
+  }
+  .tick {
+    color: var(--app-accent);
+  }
+}
+
+.plot-g {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  small {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--app-muted);
+  }
+}
+
+.field-label {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.drivers ::ng-deep .mdc-evolution-chip-set__chips {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Status cards */
+.status-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+}
+
+.status-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--card-border);
+  background: var(--app-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-height: 56px;
+  span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .plan {
+    color: var(--app-primary-strong);
+  }
+  &.selected {
+    border-color: var(--app-accent);
+    background: var(--app-accent-soft);
+  }
+}
+
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--card-border);
+}
+
+.next-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.danger {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* Summary */
+.summary {
+  position: sticky;
+  top: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  h2 {
+    margin: 0;
+    font-size: 17px;
+  }
+}
+
+.sum-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.big-amt {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--app-gave-soft);
+  .amount {
+    font-size: clamp(28px, 3vw, 36px);
+    font-weight: 800;
+    color: var(--app-gave);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+}
+
+.lines {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--app-border);
+    font-size: 15px;
+  }
+  dt {
+    color: var(--app-muted);
+  }
+  dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .profit dd {
+    font-size: 17px;
+  }
+}
+
+.note-planned {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.save {
+  width: 100%;
+  margin-top: 4px;
+}
+
+@media (max-width: 1099.98px) {
+  .summary {
+    position: static;
+  }
+}
+
+/* Phone sticky save bar (sits above the bottom navigation) */
+.save-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(61px + env(safe-area-inset-bottom));
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--rail-bg);
+  border-top: 1px solid var(--app-border);
+  box-shadow: 0 -4px 12px rgb(0 0 0 / 6%);
+  .sb-amt {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    strong {
+      font-size: 20px;
+      color: var(--app-gave);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  button {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 599.98px) {
+  :host {
+    padding-bottom: 72px;
+  }
+  .step {
+    padding: 14px;
+  }
+}
