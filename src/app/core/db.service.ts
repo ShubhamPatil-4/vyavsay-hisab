@@ -27,7 +27,7 @@ import {
 } from '@angular/fire/firestore';
 import { Doc } from './models';
 
-export type ColName = 'users' | 'farmers' | 'drivers' | 'plots' | 'sprays' | 'payments' | 'seasons' | 'settings';
+export type ColName = 'users' | 'logins' | 'farmers' | 'drivers' | 'plots' | 'sprays' | 'payments' | 'seasons' | 'settings';
 
 // ---------- Query description (translated to Firestore constraints) ----------
 export type Op = '==' | '<' | '<=' | '>' | '>=';
@@ -137,15 +137,22 @@ export class DbService {
     };
   }
 
-  /** Server-side aggregation: count + sum of the given numeric fields. Costs ~1 read per 1000 matches. */
+  /**
+   * Server-side aggregation: count + sum of the given numeric fields. Costs ~1 read per 1000 matches.
+   * One aggregation request per summed field (run in parallel): a request that sums several fields
+   * needs one composite index holding ALL of them, while one field per request is covered by the
+   * simple (filters…, field) indexes in firestore.indexes.json.
+   */
   async sums<K extends string>(spec: QuerySpec, fields: readonly K[]): Promise<Record<K | 'count', number>> {
-    const agg: Record<string, AggregateField<number>> = { count: this.run(() => count()) };
-    for (const f of fields) agg[f] = this.run(() => sum(f));
-    const snap = await this.run(() => getAggregateFromServer(this.toFb(spec), agg));
-    const data = snap.data() as Record<string, number | null>;
-    const out = {} as Record<K | 'count', number>;
-    for (const k of Object.keys(agg)) out[k as K] = Number(data[k] ?? 0);
-    return out;
+    const one = async (key: string, field: AggregateField<number>): Promise<[string, number]> => {
+      const snap = await this.run(() => getAggregateFromServer(this.toFb(spec), { [key]: field }));
+      return [key, Number((snap.data() as Record<string, number | null>)[key] ?? 0)];
+    };
+    const parts = await Promise.all([
+      one('count', this.run(() => count())),
+      ...fields.map((f) => one(f, this.run(() => sum(f)))),
+    ]);
+    return Object.fromEntries(parts) as Record<K | 'count', number>;
   }
 
   /** Resolves 'queued' if the server did not acknowledge within a short time (offline) — Firestore syncs later. */

@@ -1,0 +1,24 @@
+<div class="pad" role="group" [attr.aria-label]="'kh.keypad' | transloco">
+  <button type="button" class="k fn" (click)="press('C')">C</button>
+  <button type="button" class="k fn" (click)="press('⌫')" [attr.aria-label]="'kh.backspace' | transloco"><mat-icon>backspace</mat-icon></button>
+  <button type="button" class="k fn" (click)="press('÷')">÷</button>
+  <button type="button" class="k fn" (click)="press('×')">×</button>
+
+  <button type="button" class="k" (click)="press('7')">7</button>
+  <button type="button" class="k" (click)="press('8')">8</button>
+  <button type="button" class="k" (click)="press('9')">9</button>
+  <button type="button" class="k op" (click)="press('−')">−</button>
+
+  <button type="button" class="k" (click)="press('4')">4</button>
+  <button type="button" class="k" (click)="press('5')">5</button>
+  <button type="button" class="k" (click)="press('6')">6</button>
+  <button type="button" class="k op" (click)="press('+')">+</button>
+
+  <button type="button" class="k" (click)="press('1')">1</button>
+  <button type="button" class="k" (click)="press('2')">2</button>
+  <button type="button" class="k" (click)="press('3')">3</button>
+  <button type="button" class="k op eq" (click)="press('=')">=</button>
+
+  <button type="button" class="k zero" (click)="press('0')">0</button>
+  <button type="button" class="k" (click)="press('.')">.</button>
+</div>

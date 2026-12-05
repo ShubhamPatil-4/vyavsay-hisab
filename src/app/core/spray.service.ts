@@ -75,7 +75,28 @@ export class SprayService {
    * Creates (or updates) a spray; optionally also a Planned follow-up spray N days later.
    * Updates the plot's lastSprayDate / nextDue when the spray is Done.
    */
-  async saveSpray(v: SprayInput, id?: string, next?: { days: number }): Promise<WriteResult> {
+  /** A Done spray already saved for this plot on this day (to catch double entries). */
+  async doneOn(plotId: string, date: string): Promise<Doc<Spray> | null> {
+    const r = await this.db.list<Spray>(
+      this.db.q('sprays', where('plotId', '==', plotId), where('status', '==', 'done'), where('date', '==', date), limit(1)),
+    );
+    return r[0] ?? null;
+  }
+
+  /**
+   * The Planned spray that a new Done spray on `date` fulfils: same plot, planned on/before date + 3 days
+   * (done a little early or late). Earliest first. null = none.
+   */
+  plannedToReplace(planned: Doc<Spray>[], plotId: string, date: string): Doc<Spray> | null {
+    const until = addDays(date, 3);
+    return planned.filter((p) => p.plotId === plotId && p.status === 'planned' && p.date <= until).sort((a, b) => a.date.localeCompare(b.date))[0] ?? null;
+  }
+
+  /**
+   * `replacePlannedId`: a Planned spray of the same plot that this new Done spray fulfils — deleted in the
+   * same batch so it does not stay in the due list forever.
+   */
+  async saveSpray(v: SprayInput, id?: string, next?: { days: number }, replacePlannedId?: string): Promise<WriteResult> {
     const sprayId = id ?? this.db.newId('sprays');
     const prev = id ? await this.spray(id) : null;
     const done = v.status === 'done';
@@ -89,6 +110,7 @@ export class SprayService {
     const r = await this.db.commit((b) => {
       if (id) b.update('sprays', sprayId, this.db.stampUpdate({ ...v, ...doneFields }));
       else b.set('sprays', sprayId, this.db.stampCreate({ ...v, doneAt: null, doneBy: null, ...doneFields }));
+      if (replacePlannedId && replacePlannedId !== sprayId) b.delete('sprays', replacePlannedId);
       if (next) {
         const nextDate = addDays(v.date, next.days);
         b.set('sprays', nextId, this.db.stampCreate({ ...v, date: nextDate, status: 'planned', note: '', doneAt: null, doneBy: null }));

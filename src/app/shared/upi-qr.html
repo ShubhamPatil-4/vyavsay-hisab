@@ -1,0 +1,22 @@
+<div class="head">
+  <h2 mat-dialog-title>{{ 'upi.title' | transloco }}</h2>
+  <button mat-icon-button type="button" mat-dialog-close [attr.aria-label]="'common.cancel' | transloco"><mat-icon>close</mat-icon></button>
+</div>
+<mat-dialog-content>
+  <div class="who">
+    <strong>{{ data.farmerName }}</strong>
+    <span class="amt num">{{ amountText }}</span>
+  </div>
+  <div class="qr">
+    @if (img(); as src) {
+      <img [src]="src" [alt]="'upi.title' | transloco" />
+    } @else {
+      <mat-progress-bar mode="indeterminate" />
+    }
+  </div>
+  <p class="muted small hint">{{ 'upi.hint' | transloco }}</p>
+</mat-dialog-content>
+<mat-dialog-actions>
+  <button app-btn="outline" type="button" icon="download" [disabled]="!img()" (click)="download()">{{ 'upi.download' | transloco }}</button>
+  <button app-btn="success" type="button" icon="share" [disabled]="!img() || busy()" [loading]="busy()" (click)="share()">{{ 'upi.share' | transloco }}</button>
+</mat-dialog-actions>

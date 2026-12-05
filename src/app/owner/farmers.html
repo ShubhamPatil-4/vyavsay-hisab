@@ -1,3 +1,71 @@
+@if (screen.isPhone()) {
+  <!-- ===== Phone: khata-book style — totals, search, plain list, + Add farmer ===== -->
+  <section class="sum card">
+    <div class="sum-cells">
+      <div class="cell">
+        <small class="muted">{{ 'farmer.youWillGet' | transloco }}</small>
+        <strong class="gave num">{{ pendingAll() === null ? '—' : (pendingAll()! | inr) }}</strong>
+      </div>
+      <div class="cell">
+        <small class="muted">{{ 'fl.total' | transloco }}</small>
+        <strong class="num">{{ totalFarmers() ?? '—' }}</strong>
+      </div>
+    </div>
+    <a class="sum-link" routerLink="/owner/reports"><mat-icon>picture_as_pdf</mat-icon>{{ 'kh.viewReports' | transloco }}</a>
+  </section>
+
+  <mat-form-field class="ph-search">
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput [ngModel]="q()" (ngModelChange)="search$.next($event)" [placeholder]="'farmer.search' | transloco" autocomplete="off" />
+    @if (q()) {
+      <button mat-icon-button matSuffix (click)="clearSearch()" [attr.aria-label]="'range.clear' | transloco"><mat-icon>close</mat-icon></button>
+    }
+  </mat-form-field>
+
+  <div class="loader">
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+  </div>
+
+  <div class="plist card">
+    @for (f of rows(); track f.id) {
+      @let b = balances()[f.id];
+      <a class="prow" [routerLink]="['/owner/farmers', f.id]">
+        <span class="avatar">{{ f.name | initials }}</span>
+        <span class="who">
+          <strong>{{ f.name }}</strong>
+          <small class="muted">{{ f.village }}</small>
+        </span>
+        <span class="amt">
+          @if (b === undefined) {
+            <strong class="muted">…</strong>
+          } @else if (b > 0) {
+            <strong class="gave num">{{ b | inr }}</strong>
+            <small class="muted">{{ 'farmer.youWillGet' | transloco }}</small>
+          } @else if (b < 0) {
+            <strong class="got num">{{ -b | inr }}</strong>
+            <small class="muted">{{ 'farmer.advance' | transloco }}</small>
+          } @else {
+            <strong class="num">{{ 0 | inr }}</strong>
+          }
+        </span>
+      </a>
+    } @empty {
+      @if (!loading()) {
+        <div class="empty-state">
+          <mat-icon>{{ q() ? 'search_off' : 'group_add' }}</mat-icon>
+          <p>{{ (q() ? 'fl.noMatch' : 'farmer.none') | transloco }}</p>
+        </div>
+      }
+    }
+  </div>
+  @if (hasMore() && !q()) {
+    <div class="more"><button app-btn="outline" (click)="loadMore()">{{ 'common.loadMore' | transloco }}</button></div>
+  }
+
+  <button type="button" class="fab" (click)="add()"><mat-icon>person_add</mat-icon>{{ 'farmer.add' | transloco }}</button>
+} @else {
 <!-- Header -->
 <div class="head">
   <div class="titles">
@@ -74,7 +142,7 @@
         <span class="spacer"></span>
         @if (f.mobile) {
           <a mat-icon-button [href]="'tel:' + f.mobile" [matTooltip]="'common.call' | transloco" [attr.aria-label]="'common.call' | transloco"><mat-icon>call</mat-icon></a>
-          <a mat-icon-button [href]="whatsapp(f)" target="_blank" rel="noopener" matTooltip="WhatsApp" aria-label="WhatsApp"><mat-icon>chat</mat-icon></a>
+          <button mat-icon-button type="button" (click)="whatsApp(f)" matTooltip="WhatsApp" aria-label="WhatsApp"><mat-icon>chat</mat-icon></button>
         }
         <a mat-icon-button [routerLink]="['/owner/farmers', f.id]" [matTooltip]="'fl.open' | transloco" [attr.aria-label]="'fl.open' | transloco"><mat-icon>chevron_right</mat-icon></a>
       </div>
@@ -93,4 +161,5 @@
 </div>
 @if (hasMore() && !q()) {
   <div class="more"><button app-btn="outline" (click)="loadMore()">{{ 'common.loadMore' | transloco }}</button></div>
+}
 }

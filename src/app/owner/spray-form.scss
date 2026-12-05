@@ -314,41 +314,133 @@
   }
 }
 
-/* Phone sticky save bar (sits above the bottom navigation) */
-.save-bar {
+/* ================= Phone: simple "You gave ₹" screen ================= */
+.ph {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ph-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: -4px -4px 0;
+  h1 {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.3;
+    color: var(--app-gave);
+    overflow-wrap: anywhere;
+  }
+  > button:first-child {
+    color: var(--app-gave);
+  }
+}
+
+.ph-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ph-label {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: -4px;
+}
+
+.ph .plots {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+}
+
+.ph-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 16px;
+  border: 2px solid var(--app-gave);
+  border-radius: 14px;
+  background: var(--app-gave-soft);
+  text-align: center;
+  .amount {
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--app-gave);
+    line-height: 1.2;
+  }
+}
+
+.more-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--app-primary-strong);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ph-more {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  .mt {
+    margin-top: 0;
+  }
+}
+
+/* Save fixed at the bottom (no bottom nav on this screen) */
+.ph-save {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(61px + env(safe-area-inset-bottom));
+  bottom: 0;
   z-index: 25;
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
-  background: var(--rail-bg);
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  background: var(--app-surface);
   border-top: 1px solid var(--app-border);
   box-shadow: 0 -4px 12px rgb(0 0 0 / 6%);
-  .sb-amt {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 auto;
-    min-width: 0;
-    strong {
-      font-size: 20px;
-      color: var(--app-gave);
-      font-variant-numeric: tabular-nums;
-    }
-  }
   button {
-    flex: 0 0 auto;
+    width: 100%;
+  }
+  p {
+    margin: 0;
+    text-align: center;
   }
 }
 
 @media (max-width: 599.98px) {
-  :host {
-    padding-bottom: 72px;
-  }
   .step {
     padding: 14px;
+  }
+}
+
+.replace-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--app-accent-soft);
+  color: var(--app-primary-strong);
+  font-size: 14px;
+  font-weight: 600;
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
   }
 }

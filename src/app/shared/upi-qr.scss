@@ -1,0 +1,62 @@
+:host {
+  display: block;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 8px;
+  h2 {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.who {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+  strong {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+  .amt {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--app-gave);
+  }
+}
+
+.qr {
+  display: flex;
+  justify-content: center;
+  min-height: 120px;
+  img {
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    border-radius: 14px;
+    box-shadow: var(--card-shadow);
+  }
+  mat-progress-bar {
+    align-self: center;
+  }
+}
+
+.hint {
+  margin: 10px 0 0;
+  text-align: center;
+}
+
+mat-dialog-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  button {
+    width: 100%;
+  }
+}

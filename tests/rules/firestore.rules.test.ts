@@ -183,3 +183,65 @@ describe('one-time setup', () => {
     await assertFails(setupBatch(STRANGER));
   });
 });
+
+describe('users added by the admin', () => {
+  const STAFF = 'staff-uid';
+  const profile = { name: 'Staff', username: 'staff', role: 'owner', lang: 'mr', active: true };
+  const seedStaff = () =>
+    env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'users', STAFF), profile));
+
+  it('the admin (setup owner) can add a login and switch it off / on', async () => {
+    await seed();
+    const db = env.authenticatedContext(OWNER).firestore();
+    await assertSucceeds(setDoc(doc(db, 'users', STAFF), profile));
+    await assertSucceeds(updateDoc(doc(db, 'users', STAFF), { active: false }));
+    await assertSucceeds(updateDoc(doc(db, 'users', STAFF), { active: true, name: 'Staff 2' }));
+    await assertFails(updateDoc(doc(db, 'users', STAFF), { role: 'admin' }));
+    await assertFails(deleteDoc(doc(db, 'users', STAFF)));
+  });
+
+  it('a new user can work with data but cannot manage users', async () => {
+    await seed();
+    await seedStaff();
+    const db = env.authenticatedContext(STAFF).firestore();
+    await assertSucceeds(setDoc(doc(db, 'farmers/f9'), { name: 'Sita', village: 'Nashik' }));
+    await assertSucceeds(setDoc(doc(db, 'sprays/s9'), spray('open')));
+    await assertFails(setDoc(doc(db, 'users', 'another'), { ...profile, username: 'another' }));
+    await assertFails(updateDoc(doc(db, 'users', OWNER), { active: false }));
+    await assertFails(updateDoc(doc(db, 'users', STAFF), { active: true, role: 'owner', name: 'x', lang: 'en', username: 'y' }));
+    await assertSucceeds(updateDoc(doc(db, 'users', STAFF), { lang: 'en' }));
+  });
+
+  it('a switched-off user gets no access', async () => {
+    await seed();
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'users', STAFF), { ...profile, active: false }));
+    const db = env.authenticatedContext(STAFF).firestore();
+    await assertFails(getDoc(doc(db, 'farmers/f1')));
+  });
+
+  it('nobody can sign themselves up (create their own profile) after setup', async () => {
+    await seed();
+    const db = env.authenticatedContext(STRANGER).firestore();
+    await assertFails(setDoc(doc(db, 'users', STRANGER), { ...profile, username: 'stranger' }));
+  });
+});
+
+describe('logins/{username} (recovery email lookup)', () => {
+  it('anyone can read one username, nobody can list them', async () => {
+    await seed();
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'logins/owner'), { uid: OWNER, email: 'o@gmail.com' }));
+    const db = env.unauthenticatedContext().firestore();
+    await assertSucceeds(getDoc(doc(db, 'logins/owner')));
+    await assertFails(getDocs(collection(db, 'logins')));
+  });
+
+  it('only the owner of that username can write it', async () => {
+    await seed();
+    const own = env.authenticatedContext(OWNER).firestore();
+    await assertSucceeds(setDoc(doc(own, 'logins/owner'), { uid: OWNER, email: 'o@gmail.com' }));
+    await assertFails(setDoc(doc(own, 'logins/someoneelse'), { uid: OWNER, email: 'o@gmail.com' }));
+    await assertFails(setDoc(doc(own, 'logins/owner'), { uid: OWNER, email: 'not-an-email' }));
+    const stranger = env.authenticatedContext(STRANGER).firestore();
+    await assertFails(setDoc(doc(stranger, 'logins/owner'), { uid: STRANGER, email: 'evil@gmail.com' }));
+  });
+});

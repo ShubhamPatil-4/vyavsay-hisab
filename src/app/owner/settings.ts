@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -7,7 +8,11 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { MOBILE_RE } from '../core/auth.service';
 import { ExportService } from '../core/export.service';
-import { DEFAULT_RATES, Rates } from '../core/models';
+import { DEFAULT_RATES, Doc, Rates, UserProfile } from '../core/models';
+import { AuthService } from '../core/auth.service';
+import { UsersService } from '../core/users.service';
+import { Col, ResponsiveTable } from '../shared/responsive-table';
+import { UserForm } from './user-form';
 import { RatesService } from '../core/rates.service';
 import { FieldError } from '../shared/field-error';
 import { PageShell } from '../shared/page-shell';
@@ -16,7 +21,7 @@ import { AppButton } from '../shared/button';
 
 @Component({
   selector: 'app-settings',
-  imports: [AppButton, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatIconModule, MatProgressBarModule, TranslocoPipe, FieldError, PageShell],
+  imports: [AppButton, MatButtonModule, ResponsiveTable, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatIconModule, MatProgressBarModule, TranslocoPipe, FieldError, PageShell],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
 })
@@ -25,7 +30,16 @@ export class Settings implements OnInit {
   private rates = inject(RatesService);
   private exporter = inject(ExportService);
   private ui = inject(UiService);
+  readonly usersSvc = inject(UsersService);
+  readonly auth = inject(AuthService);
   readonly busy = signal(false);
+  readonly users = signal<Doc<UserProfile>[]>([]);
+  readonly usersLoading = signal(false);
+  readonly userCols: Col<Doc<UserProfile>>[] = [
+    { key: 'name', label: 'common.name', primary: true },
+    { key: 'username', label: 'auth.username' },
+    { key: 'active', label: 'users.status', value: (u) => (u.active ? '✓' : '✕'), cls: (u) => (u.active ? 'got' : 'gave') },
+  ];
   readonly backingUp = signal(false);
   readonly defaults = DEFAULT_RATES;
 
@@ -56,6 +70,7 @@ export class Settings implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
+    if (await this.usersSvc.loadAdmin()) void this.loadUsers();
     await this.rates.load();
     this.ratesForm.setValue(this.rates.rates());
     const a = this.rates.app();
@@ -94,6 +109,42 @@ export class Settings implements OnInit {
       this.ui.error(e);
     } finally {
       this.busy.set(false);
+    }
+  }
+
+  // ---------- Users (admin only) ----------
+  async loadUsers(): Promise<void> {
+    this.usersLoading.set(true);
+    try {
+      this.users.set(await this.usersSvc.list());
+    } catch (e) {
+      this.ui.error(e, 'load');
+    } finally {
+      this.usersLoading.set(false);
+    }
+  }
+
+  async addUser(): Promise<void> {
+    if (await this.ui.open(UserForm)) {
+      this.ui.toast('users.created');
+      await this.loadUsers();
+    }
+  }
+
+  isMe(u: Doc<UserProfile>): boolean {
+    return u.id === this.auth.user()?.uid;
+  }
+
+  async toggleUser(u: Doc<UserProfile>): Promise<void> {
+    if (this.isMe(u)) return;
+    const turnOff = u.active;
+    if (turnOff && !(await this.ui.confirm({ title: 'users.disableTitle', message: 'users.disableMsg', params: { name: u.name }, ok: 'users.disable', danger: true }))) return;
+    try {
+      await this.usersSvc.setActive(u.id, !turnOff);
+      this.ui.saved();
+      await this.loadUsers();
+    } catch (e) {
+      this.ui.error(e);
     }
   }
 

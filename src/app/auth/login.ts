@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -38,7 +38,7 @@ const SLIDE_MS = 6000;
  */
 @Component({
   selector: 'app-login',
-  imports: [AppButton, ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, TranslocoPipe, LangToggle, FieldError],
+  imports: [AppButton, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, TranslocoPipe, LangToggle, FieldError],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -50,6 +50,13 @@ export class Login {
   readonly error = signal<string | null>(null);
   readonly show = signal(false);
   readonly capsOn = signal(false);
+
+  // Forgot password (self-service via recovery email)
+  readonly forgotOpen = signal(false);
+  readonly forgotBusy = signal(false);
+  readonly forgotSentTo = signal<string | null>(null);
+  readonly forgotNone = signal(false);
+  readonly forgotError = signal<string | null>(null);
 
   readonly slideMs = SLIDE_MS;
   readonly slides: Slide[] = [
@@ -113,6 +120,39 @@ export class Login {
     if (Math.abs(dx) < 40) return;
     if (dx < 0) this.next();
     else this.prev();
+  }
+
+  openForgot(): void {
+    this.forgotOpen.set(true);
+    this.forgotSentTo.set(null);
+    this.forgotNone.set(false);
+    this.forgotError.set(null);
+  }
+
+  closeForgot(): void {
+    this.forgotOpen.set(false);
+  }
+
+  /** Needs the username typed above; the link goes to the recovery email saved for it. */
+  async sendReset(): Promise<void> {
+    const c = this.form.controls.username;
+    this.forgotError.set(null);
+    this.forgotNone.set(false);
+    if (c.invalid) {
+      c.markAsTouched();
+      this.forgotError.set('forgot.needUser');
+      return;
+    }
+    this.forgotBusy.set(true);
+    try {
+      const to = await this.auth.sendReset(c.value);
+      if (to) this.forgotSentTo.set(to);
+      else this.forgotNone.set(true);
+    } catch (e) {
+      this.forgotError.set('auth.err.' + authErr(e));
+    } finally {
+      this.forgotBusy.set(false);
+    }
   }
 
   caps(e: KeyboardEvent): void {

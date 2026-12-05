@@ -556,23 +556,22 @@ input:-webkit-autofill:focus {
     overflow-wrap: anywhere;
   }
 }
-.setup-link {
-  align-self: stretch;
-  display: flex;
+.forgot-link {
+  align-self: center;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 48px;
+  gap: 6px;
+  min-height: 44px;
   margin-top: 12px;
-  padding: 0 14px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  color: var(--amber);
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #2e7d32;
+  font: inherit;
+  font-size: 15px;
   font-weight: 600;
-  text-decoration: none;
-  transition:
-    background 0.2s,
-    border-color 0.2s;
+  cursor: pointer;
   mat-icon {
     font-size: 20px;
     width: 20px;
@@ -580,10 +579,22 @@ input:-webkit-autofill:focus {
   }
   &:hover,
   &:focus-visible {
-    background: #e8f5e9;
-    border-color: rgb(46 125 50 / 45%);
-    outline: none;
+    background: rgb(46 125 50 / 8%);
   }
+}
+.forgot-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.forgot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
 }
 .secure {
   display: flex;
@@ -959,20 +970,15 @@ input:-webkit-autofill:focus {
     border-color: #5a2a32;
     color: #ff8a99;
   }
+  .forgot-link {
+    color: #81c784;
+  }
   .help {
     background: #2a2416;
     border-color: #4a3d1c;
     color: #f1e3c0;
     mat-icon {
       color: #ffca6a;
-    }
-  }
-  .setup-link {
-    color: #81c784;
-    &:hover,
-    &:focus-visible {
-      background: #1d2f1f;
-      border-color: rgb(129 199 132 / 45%);
     }
   }
   .secure mat-icon {

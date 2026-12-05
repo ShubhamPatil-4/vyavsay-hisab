@@ -1,3 +1,206 @@
+<!-- Shared pieces (desktop steps + simple phone screen) -->
+<ng-template #plotsTpl>
+  <div class="plots" role="radiogroup" [attr.aria-label]="'spray.plot' | transloco">
+    @for (p of plots(); track p.id) {
+      <button
+        type="button"
+        class="plot-card"
+        role="radio"
+        [attr.aria-checked]="plotSel() === p.id"
+        [class.selected]="plotSel() === p.id"
+        (click)="selectPlot(p.id)"
+        [disabled]="readOnly()"
+      >
+        <span class="plot-top">
+          <strong>{{ p.name }}</strong>
+          <mat-icon class="tick">{{ plotSel() === p.id ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
+        </span>
+        <span class="plot-g">{{ plotGuntha(p) | guntha }} <small>{{ 'plot.guntha' | transloco }}</small></span>
+        <small class="muted">
+          @if (p.gunthaDirect) {
+            {{ 'plot.direct' | transloco }}
+          } @else {
+            {{ p.plants }} {{ 'plot.plants' | transloco }} · {{ p.rowFt }}×{{ p.plantFt }} {{ 'plot.ft' | transloco }}
+          }
+        </small>
+        @if (p.nextDue) {
+          <span class="badge" [class.gave]="p.nextDue <= today">{{ 'plot.nextDue' | transloco }}: {{ p.nextDue | sdate }}</span>
+        }
+      </button>
+    } @empty {
+      <p class="form-error">{{ 'plot.noneAddFirst' | transloco }}</p>
+    }
+  </div>
+  @if (submitted() && !plotSel()) {
+    <p class="form-error">{{ 'spray.pickPlot' | transloco }}</p>
+  }
+  @if (replaces(); as r) {
+    <p class="replace-note"><mat-icon>event_available</mat-icon>{{ 'sf.replacesPlanned' | transloco: { date: (r.date | sdate) } }}</p>
+  }
+</ng-template>
+
+<ng-template #driversTpl>
+  <div class="field-label">{{ 'spray.driver' | transloco }}</div>
+  <mat-chip-listbox
+    class="drivers"
+    [value]="driverSel()"
+    (change)="driverSel.set($event.value ?? '')"
+    [disabled]="readOnly()"
+    [attr.aria-label]="'spray.driver' | transloco"
+  >
+    @for (d of people.drivers(); track d.id) {
+      <mat-chip-option [value]="d.id"><mat-icon matChipAvatar>agriculture</mat-icon>{{ d.name }}</mat-chip-option>
+    }
+    <mat-chip-option value="">{{ 'sf.noDriver' | transloco }}</mat-chip-option>
+  </mat-chip-listbox>
+</ng-template>
+
+<ng-template #detailsTpl>
+  <div class="grid-2 mt">
+    <mat-form-field>
+      <mat-label>{{ 'spray.medicine' | transloco }}</mat-label>
+      <mat-icon matPrefix class="pre">science</mat-icon>
+      <input
+        matInput
+        name="medicine"
+        [ngModel]="medicine()"
+        (ngModelChange)="medicine.set($event)"
+        [matAutocomplete]="medAuto"
+        maxlength="120"
+        autocomplete="off"
+      />
+      <mat-autocomplete #medAuto="matAutocomplete" (optionSelected)="medicine.set($event.option.value)">
+        @for (m of medicineOptions(); track m) {
+          <mat-option [value]="m">{{ m }}</mat-option>
+        }
+      </mat-autocomplete>
+      <mat-hint>{{ 'sf.medicineHint' | transloco }}</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'spray.gunthaOverride' | transloco }}</mat-label>
+      <mat-icon matPrefix class="pre">square_foot</mat-icon>
+      <input
+        matInput
+        type="number"
+        inputmode="decimal"
+        min="0"
+        name="guntha"
+        [placeholder]="(base().guntha | guntha)"
+        [ngModel]="gunthaOverride()"
+        (ngModelChange)="gunthaOverride.set(num($event))"
+      />
+      @if (gunthaOverride() != null) {
+        <button mat-icon-button matSuffix type="button" (click)="gunthaOverride.set(null)" [attr.aria-label]="'sf.resetGuntha' | transloco">
+          <mat-icon>undo</mat-icon>
+        </button>
+      }
+      <mat-hint>{{ 'spray.gunthaHint' | transloco: { g: (base().guntha | guntha) } }}</mat-hint>
+    </mat-form-field>
+  </div>
+
+  <mat-form-field class="full mt">
+    <mat-label>{{ 'common.note' | transloco }}</mat-label>
+    <mat-icon matPrefix class="pre">notes</mat-icon>
+    <input matInput name="note" [ngModel]="note()" (ngModelChange)="note.set($event)" maxlength="200" />
+  </mat-form-field>
+</ng-template>
+
+<ng-template #statusTpl>
+  <div class="status-cards" role="radiogroup" [attr.aria-label]="'spray.status' | transloco">
+    <button type="button" role="radio" class="status-card" [class.selected]="status() === 'done'" [attr.aria-checked]="status() === 'done'" (click)="status.set('done')" [disabled]="readOnly()">
+      <mat-icon class="got">check_circle</mat-icon>
+      <span><strong>{{ 'spray.statuses.done' | transloco }}</strong><small class="muted">{{ 'sf.doneHint' | transloco }}</small></span>
+    </button>
+    <button type="button" role="radio" class="status-card" [class.selected]="status() === 'planned'" [attr.aria-checked]="status() === 'planned'" (click)="status.set('planned')" [disabled]="readOnly()">
+      <mat-icon class="plan">schedule</mat-icon>
+      <span><strong>{{ 'spray.statuses.planned' | transloco }}</strong><small class="muted">{{ 'sf.plannedHint' | transloco }}</small></span>
+    </button>
+  </div>
+
+  <div class="next">
+    <div class="next-row">
+      <span>{{ 'spray.repeatDays' | transloco }}</span>
+      <mat-button-toggle-group [value]="repeatDays()" (change)="repeatDays.set($event.value)" [disabled]="readOnly()" hideSingleSelectionIndicator>
+        <mat-button-toggle [value]="6">6 {{ 'sf.days' | transloco }}</mat-button-toggle>
+        <mat-button-toggle [value]="7">7 {{ 'sf.days' | transloco }}</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+    @if (!existing()) {
+      <mat-checkbox [checked]="alsoNext()" (change)="alsoNext.set($event.checked)">
+        {{ 'spray.alsoNext' | transloco: { n: repeatDays(), date: (nextDate() | sdate) } }}
+      </mat-checkbox>
+    }
+  </div>
+</ng-template>
+
+@if (screen.isPhone()) {
+  <!-- ===== Phone: simple "You gave ₹" screen (khata style) ===== -->
+  <div class="ph">
+    <header class="ph-top">
+      <button mat-icon-button type="button" (click)="back()" [attr.aria-label]="'common.back' | transloco"><mat-icon>arrow_back</mat-icon></button>
+      <h1>
+        @if (farmer(); as f) {
+          {{ 'kh.gaveTo' | transloco: { v: (money().amount | inr), name: f.name } }}
+        } @else {
+          {{ (existing() ? 'spray.edit' : 'spray.add') | transloco }}
+        }
+      </h1>
+      @if (existing() && !readOnly()) {
+        <button mat-icon-button type="button" class="gave" (click)="remove()" [attr.aria-label]="'sf.delete' | transloco"><mat-icon>delete</mat-icon></button>
+      }
+    </header>
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" />
+    } @else {
+      @if (readOnly()) {
+        <p class="banner gave"><mat-icon>lock</mat-icon>{{ 'season.closedReadOnly' | transloco }}</p>
+      }
+      @if (!ratesSvc.openSeason() && !existing()) {
+        <p class="banner gave"><mat-icon>warning</mat-icon>{{ 'season.noneOpen' | transloco }}</p>
+      }
+      <form class="ph-form" (ngSubmit)="save()">
+        @if (!fixedFarmer()) {
+          <app-farmer-picker [value]="farmer()" (valueChange)="onFarmer($event)" [touched]="submitted()" [disabled]="readOnly()" />
+        }
+
+        @if (farmer()) {
+          <div class="ph-label">{{ 'spray.plot' | transloco }}</div>
+          <ng-container [ngTemplateOutlet]="plotsTpl" />
+        }
+
+        <!-- Big amount: guntha × rate -->
+        <div class="ph-amount">
+          <span class="amount num">{{ money().amount | inr }}</span>
+          <span class="muted small">{{ guntha() | guntha }} {{ 'plot.guntha' | transloco }} × ₹{{ rateUsed() }}</span>
+        </div>
+
+        <app-date-field [value]="sprayDate()" (valueChange)="sprayDate.set($event)" [disabled]="readOnly()" [showError]="submitted()" />
+
+        <ng-container [ngTemplateOutlet]="driversTpl" />
+
+        <button type="button" class="more-toggle" (click)="showMore.set(!showMore())" [attr.aria-expanded]="showMore()">
+          <mat-icon>{{ showMore() ? 'expand_less' : 'expand_more' }}</mat-icon>{{ (showMore() ? 'kh.lessDetails' : 'kh.moreDetails') | transloco }}
+        </button>
+        @if (showMore()) {
+          <div class="ph-more">
+            <ng-container [ngTemplateOutlet]="detailsTpl" />
+            <ng-container [ngTemplateOutlet]="statusTpl" />
+          </div>
+        }
+
+        <div class="ph-save">
+          <button app-btn class="btn-gave" size="lg" type="submit" [disabled]="busy() || readOnly()" [loading]="busy()">
+            {{ 'common.save' | transloco }}
+          </button>
+          @if (submitted() && !canSave()) {
+            <p class="form-error small">{{ 'sf.missing' | transloco }}</p>
+          }
+        </div>
+      </form>
+    }
+  </div>
+} @else {
 <app-page-shell
   [title]="(existing() ? 'spray.edit' : 'spray.add') | transloco"
   [subtitle]="'sf.subtitle' | transloco"
@@ -46,40 +249,7 @@
             </div>
           </header>
           @if (farmer()) {
-            <div class="plots" role="radiogroup" [attr.aria-label]="'spray.plot' | transloco">
-              @for (p of plots(); track p.id) {
-                <button
-                  type="button"
-                  class="plot-card"
-                  role="radio"
-                  [attr.aria-checked]="plotSel() === p.id"
-                  [class.selected]="plotSel() === p.id"
-                  (click)="selectPlot(p.id)"
-                  [disabled]="readOnly()"
-                >
-                  <span class="plot-top">
-                    <strong>{{ p.name }}</strong>
-                    <mat-icon class="tick">{{ plotSel() === p.id ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
-                  </span>
-                  <span class="plot-g">{{ plotGuntha(p) | guntha }} <small>{{ 'plot.guntha' | transloco }}</small></span>
-                  <small class="muted">
-                    @if (p.gunthaDirect) {
-                      {{ 'plot.direct' | transloco }}
-                    } @else {
-                      {{ p.plants }} {{ 'plot.plants' | transloco }} · {{ p.rowFt }}×{{ p.plantFt }} {{ 'plot.ft' | transloco }}
-                    }
-                  </small>
-                  @if (p.nextDue) {
-                    <span class="badge" [class.gave]="p.nextDue <= today">{{ 'plot.nextDue' | transloco }}: {{ p.nextDue | sdate }}</span>
-                  }
-                </button>
-              } @empty {
-                <p class="form-error">{{ 'plot.noneAddFirst' | transloco }}</p>
-              }
-            </div>
-            @if (submitted() && !plotSel()) {
-              <p class="form-error">{{ 'spray.pickPlot' | transloco }}</p>
-            }
+            <ng-container [ngTemplateOutlet]="plotsTpl" />
           }
         </section>
 
@@ -93,68 +263,9 @@
             </div>
           </header>
 
-          <div class="field-label">{{ 'spray.driver' | transloco }}</div>
-          <mat-chip-listbox
-            class="drivers"
-            [value]="driverSel()"
-            (change)="driverSel.set($event.value ?? '')"
-            [disabled]="readOnly()"
-            [attr.aria-label]="'spray.driver' | transloco"
-          >
-            @for (d of people.drivers(); track d.id) {
-              <mat-chip-option [value]="d.id"><mat-icon matChipAvatar>agriculture</mat-icon>{{ d.name }}</mat-chip-option>
-            }
-            <mat-chip-option value="">{{ 'sf.noDriver' | transloco }}</mat-chip-option>
-          </mat-chip-listbox>
+          <ng-container [ngTemplateOutlet]="driversTpl" />
 
-          <div class="grid-2 mt">
-            <mat-form-field>
-              <mat-label>{{ 'spray.medicine' | transloco }}</mat-label>
-              <mat-icon matPrefix class="pre">science</mat-icon>
-              <input
-                matInput
-                name="medicine"
-                [ngModel]="medicine()"
-                (ngModelChange)="medicine.set($event)"
-                [matAutocomplete]="medAuto"
-                maxlength="120"
-                autocomplete="off"
-              />
-              <mat-autocomplete #medAuto="matAutocomplete" (optionSelected)="medicine.set($event.option.value)">
-                @for (m of medicineOptions(); track m) {
-                  <mat-option [value]="m">{{ m }}</mat-option>
-                }
-              </mat-autocomplete>
-              <mat-hint>{{ 'sf.medicineHint' | transloco }}</mat-hint>
-            </mat-form-field>
-
-            <mat-form-field>
-              <mat-label>{{ 'spray.gunthaOverride' | transloco }}</mat-label>
-              <mat-icon matPrefix class="pre">square_foot</mat-icon>
-              <input
-                matInput
-                type="number"
-                inputmode="decimal"
-                min="0"
-                name="guntha"
-                [placeholder]="(base().guntha | guntha)"
-                [ngModel]="gunthaOverride()"
-                (ngModelChange)="gunthaOverride.set(num($event))"
-              />
-              @if (gunthaOverride() != null) {
-                <button mat-icon-button matSuffix type="button" (click)="gunthaOverride.set(null)" [attr.aria-label]="'sf.resetGuntha' | transloco">
-                  <mat-icon>undo</mat-icon>
-                </button>
-              }
-              <mat-hint>{{ 'spray.gunthaHint' | transloco: { g: (base().guntha | guntha) } }}</mat-hint>
-            </mat-form-field>
-          </div>
-
-          <mat-form-field class="full mt">
-            <mat-label>{{ 'common.note' | transloco }}</mat-label>
-            <mat-icon matPrefix class="pre">notes</mat-icon>
-            <input matInput name="note" [ngModel]="note()" (ngModelChange)="note.set($event)" maxlength="200" />
-          </mat-form-field>
+          <ng-container [ngTemplateOutlet]="detailsTpl" />
         </section>
 
         <!-- 4. Status & next spray -->
@@ -166,31 +277,7 @@
               <p class="muted small">{{ 'sf.s4Hint' | transloco }}</p>
             </div>
           </header>
-          <div class="status-cards" role="radiogroup" [attr.aria-label]="'spray.status' | transloco">
-            <button type="button" role="radio" class="status-card" [class.selected]="status() === 'done'" [attr.aria-checked]="status() === 'done'" (click)="status.set('done')" [disabled]="readOnly()">
-              <mat-icon class="got">check_circle</mat-icon>
-              <span><strong>{{ 'spray.statuses.done' | transloco }}</strong><small class="muted">{{ 'sf.doneHint' | transloco }}</small></span>
-            </button>
-            <button type="button" role="radio" class="status-card" [class.selected]="status() === 'planned'" [attr.aria-checked]="status() === 'planned'" (click)="status.set('planned')" [disabled]="readOnly()">
-              <mat-icon class="plan">schedule</mat-icon>
-              <span><strong>{{ 'spray.statuses.planned' | transloco }}</strong><small class="muted">{{ 'sf.plannedHint' | transloco }}</small></span>
-            </button>
-          </div>
-
-          <div class="next">
-            <div class="next-row">
-              <span>{{ 'spray.repeatDays' | transloco }}</span>
-              <mat-button-toggle-group [value]="repeatDays()" (change)="repeatDays.set($event.value)" [disabled]="readOnly()" hideSingleSelectionIndicator>
-                <mat-button-toggle [value]="6">6 {{ 'sf.days' | transloco }}</mat-button-toggle>
-                <mat-button-toggle [value]="7">7 {{ 'sf.days' | transloco }}</mat-button-toggle>
-              </mat-button-toggle-group>
-            </div>
-            @if (!existing()) {
-              <mat-checkbox [checked]="alsoNext()" (change)="alsoNext.set($event.checked)">
-                {{ 'spray.alsoNext' | transloco: { n: repeatDays(), date: (nextDate() | sdate) } }}
-              </mat-checkbox>
-            }
-          </div>
+          <ng-container [ngTemplateOutlet]="statusTpl" />
         </section>
 
         @if (existing() && !readOnly()) {
@@ -239,28 +326,14 @@
           <p class="muted small note-planned"><mat-icon>info</mat-icon>{{ 'sf.plannedNote' | transloco }}</p>
         }
 
-        @if (!screen.isPhone()) {
-          <button app-btn class="btn-gave big save" type="submit" [disabled]="busy() || readOnly()">
-            <mat-icon>save</mat-icon>{{ (existing() ? 'sf.update' : 'sf.save') | transloco }}
-          </button>
-          @if (submitted() && !canSave()) {
-            <p class="form-error small">{{ 'sf.missing' | transloco }}</p>
-          }
+        <button app-btn class="btn-gave big save" type="submit" [disabled]="busy() || readOnly()">
+          <mat-icon>save</mat-icon>{{ (existing() ? 'sf.update' : 'sf.save') | transloco }}
+        </button>
+        @if (submitted() && !canSave()) {
+          <p class="form-error small">{{ 'sf.missing' | transloco }}</p>
         }
       </aside>
-
-      <!-- Phone: sticky save bar above the bottom navigation -->
-      @if (screen.isPhone()) {
-        <div class="save-bar">
-          <span class="sb-amt">
-            <small class="muted">{{ 'calc.amount' | transloco }}</small>
-            <strong>{{ money().amount | inr }}</strong>
-          </span>
-          <button app-btn class="btn-gave big" type="submit" [disabled]="busy() || readOnly()">
-            <mat-icon>save</mat-icon>{{ (existing() ? 'sf.update' : 'sf.save') | transloco }}
-          </button>
-        </div>
-      }
     </form>
   }
 </app-page-shell>
+}

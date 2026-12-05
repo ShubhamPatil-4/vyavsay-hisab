@@ -1,4 +1,113 @@
 @let f = farmer();
+@let b = bal();
+@if (screen.isPhone()) {
+  <!-- ===== Phone: khata-book ledger ===== -->
+  <header class="kh-top">
+    <button mat-icon-button type="button" (click)="back()" [attr.aria-label]="'common.back' | transloco"><mat-icon>arrow_back</mat-icon></button>
+    <span class="avatar">{{ f?.name ?? '' | initials }}</span>
+    <span class="kh-who">
+      <strong>{{ f?.name }}</strong>
+      <small class="muted">{{ f?.village }}{{ f?.mobile ? ' · ' + f?.mobile : '' }}</small>
+    </span>
+    <button mat-icon-button [matMenuTriggerFor]="phMenu" [attr.aria-label]="'common.more' | transloco"><mat-icon>more_vert</mat-icon></button>
+    <mat-menu #phMenu="matMenu" xPosition="before">
+      <button mat-menu-item (click)="editFarmer()"><mat-icon>edit</mat-icon>{{ 'common.edit' | transloco }}</button>
+      <button mat-menu-item (click)="deleteFarmer()"><mat-icon class="gave">delete</mat-icon>{{ 'common.delete' | transloco }}</button>
+    </mat-menu>
+  </header>
+  <div class="loader">
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+  </div>
+
+  <section class="bal-card card" [class.due]="b.balance > 0">
+    <mat-icon>{{ b.balance > 0 ? 'pending_actions' : 'check_circle' }}</mat-icon>
+    <span class="bal-label">{{ (b.balance > 0 ? 'farmer.youWillGet' : b.balance < 0 ? 'farmer.advance' : 'farmer.settled') | transloco }}</span>
+    <strong class="num">{{ (b.balance < 0 ? -b.balance : b.balance) | inr }}</strong>
+  </section>
+
+  <div class="quick">
+    <button type="button" (click)="copyBill()"><mat-icon>receipt_long</mat-icon>{{ 'kh.bill' | transloco }}</button>
+    <button type="button" (click)="sendWhatsApp()"><mat-icon>send</mat-icon>WhatsApp</button>
+    <button type="button" (click)="showQr()"><mat-icon>qr_code_2</mat-icon>{{ 'upi.qr' | transloco }}</button>
+    @if (f?.mobile) {
+      <a [href]="'tel:' + f?.mobile"><mat-icon>call</mat-icon>{{ 'common.call' | transloco }}</a>
+    }
+  </div>
+
+  <!-- Plots as chips: tap → spray / edit / delete -->
+  <section class="kh-plots">
+    <span class="kh-label">{{ 'farmer.plots' | transloco }}</span>
+    <div class="chips">
+      @for (p of plots(); track p.id) {
+        <button type="button" class="pchip" [class.over]="overdue(p)" [matMenuTriggerFor]="plotMenu" [matMenuTriggerData]="{ p: p }">
+          {{ p.name }} · {{ plotGuntha(p) | guntha }} {{ 'kh.g' | transloco }}
+          @if (p.nextDue) {
+            <small>· {{ p.nextDue | sdate }}</small>
+          }
+        </button>
+      }
+      <button type="button" class="pchip add" (click)="plotForm()"><mat-icon>add</mat-icon>{{ 'plot.add' | transloco }}</button>
+    </div>
+    <mat-menu #plotMenu="matMenu">
+      <ng-template matMenuContent let-p="p">
+        <button mat-menu-item (click)="youGave(p.id)"><mat-icon class="gave">water_drop</mat-icon>{{ 'plot.spray' | transloco }}</button>
+        <button mat-menu-item (click)="plotForm(p)"><mat-icon>edit</mat-icon>{{ 'common.edit' | transloco }}</button>
+        <button mat-menu-item (click)="deletePlot(p)"><mat-icon>delete</mat-icon>{{ 'common.delete' | transloco }}</button>
+      </ng-template>
+    </mat-menu>
+  </section>
+
+  @if (planned().length) {
+    <section class="kh-plan">
+      <span class="kh-label">{{ 'spray.upcoming' | transloco }}</span>
+      @for (s of planned(); track s.id) {
+        <a class="plan-row" [routerLink]="['/owner/spray', s.id]">
+          <span class="badge" [class.gave]="s.date <= today">{{ s.date | sdate }}</span>
+          <span class="grow">{{ s.plotName }}</span>
+          <span class="num">{{ s.amount | inr }}</span>
+        </a>
+      }
+    </section>
+  }
+
+  <!-- Entries: date + detail + running balance | you gave | you got -->
+  <div class="e-head">
+    <span>{{ 'kh.entries' | transloco }}</span>
+    <span class="gave">{{ 'spray.youGave' | transloco }}</span>
+    <span class="got">{{ 'spray.youGot' | transloco }}</span>
+  </div>
+  <div class="entries">
+    @for (r of ledger(); track r.kind + r.id) {
+      <button type="button" class="entry" (click)="openRow(r)">
+        <span class="e-main">
+          <span class="e-date">{{ r.date | sdate }}</span>
+          <span class="e-what">
+            @if (r.kind === 'spray') {
+              {{ r.plot }} · {{ r.guntha | guntha }} {{ 'kh.g' | transloco }}
+            } @else {
+              {{ 'payment.modes.' + (r.payment?.mode ?? 'cash') | transloco }}
+            }
+            @if (r.medicine) {
+              · {{ r.medicine }}
+            }
+          </span>
+          <span class="e-bal" [class.due]="r.balance > 0">{{ 'kh.bal' | transloco }} {{ r.balance | inr }}</span>
+        </span>
+        <span class="e-gave num">{{ r.gave ? (r.gave | inr) : '' }}</span>
+        <span class="e-got num">{{ r.got ? (r.got | inr) : '' }}</span>
+      </button>
+    } @empty {
+      @if (!loading()) {
+        <p class="empty">{{ 'ledger.none' | transloco }}</p>
+      }
+    }
+  </div>
+  @if (ledgerMore()) {
+    <div class="more"><button app-btn="outline" (click)="moreLedger()">{{ 'common.loadMore' | transloco }}</button></div>
+  }
+} @else {
 <app-page-shell [title]="f?.name ?? ''" [subtitle]="f ? f.village + (f.mobile ? ' · ' + f.mobile : '') : ''" [back]="true" [loading]="loading()">
   <ng-container actions>
     @if (!screen.isPhone()) {
@@ -9,6 +118,7 @@
     <mat-menu #menu="matMenu" xPosition="before">
       <button mat-menu-item (click)="copyBill()"><mat-icon>content_copy</mat-icon>{{ 'bill.copy' | transloco }}</button>
       <button mat-menu-item (click)="sendWhatsApp()"><mat-icon>send</mat-icon>{{ 'bill.whatsapp' | transloco }}</button>
+      <button mat-menu-item (click)="showQr()"><mat-icon>qr_code_2</mat-icon>{{ 'upi.qr' | transloco }}</button>
       @if (f?.mobile) {
         <a mat-menu-item [href]="'tel:' + f?.mobile"><mat-icon>call</mat-icon>{{ 'common.call' | transloco }}</a>
       }
@@ -17,7 +127,6 @@
     </mat-menu>
   </ng-container>
 
-  @let b = bal();
   <app-kpi-grid [cols]="3">
     <app-kpi
       [icon]="b.balance > 0 ? 'pending_actions' : 'check_circle'"
@@ -130,6 +239,7 @@
     </mat-tab-group>
   }
 </app-page-shell>
+}
 
 @if (screen.isPhone()) {
   <div class="khata-bar no-print">

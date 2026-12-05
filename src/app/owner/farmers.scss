@@ -184,3 +184,129 @@
   justify-content: center;
   margin: 14px 0;
 }
+
+/* ================= Phone (khata style) ================= */
+.sum {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.sum-cells {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  .cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 14px 8px;
+    text-align: center;
+    min-width: 0;
+    & + .cell {
+      border-left: 1px solid var(--app-border);
+    }
+  }
+  strong {
+    font-size: 22px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.sum-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  background: var(--app-accent-soft);
+  color: var(--app-primary-strong);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ph-search {
+  width: 100%;
+}
+
+.plist {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.prow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 14px;
+  color: inherit;
+  text-decoration: none;
+  & + .prow {
+    border-top: 1px solid var(--app-border);
+  }
+  &:active {
+    background: var(--app-accent-soft);
+  }
+  .who {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    strong {
+      font-size: 17px;
+      overflow-wrap: anywhere;
+    }
+  }
+  .amt {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex: 0 0 auto;
+    text-align: right;
+    strong {
+      font-size: 17px;
+    }
+    small {
+      font-size: 12px;
+    }
+  }
+}
+
+.plist .empty-state {
+  padding: 24px 16px;
+}
+
+.fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  z-index: 26;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 22px 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--app-primary);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgb(27 94 32 / 35%);
+  cursor: pointer;
+  &:active {
+    background: var(--app-primary-strong);
+  }
+}
+
+@media (max-width: 599.98px) {
+  :host {
+    padding-bottom: 72px;
+  }
+}

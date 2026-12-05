@@ -1,4 +1,22 @@
 <app-page-shell [title]="'nav.settings' | transloco">
+  @if (usersSvc.isAdmin()) {
+    <div class="card section">
+      <h2>{{ 'users.title' | transloco }}</h2>
+      <p class="muted small">{{ 'users.hint' | transloco }}</p>
+      <ng-template #userActs let-u>
+        @if (isMe(u)) {
+          <span class="muted small">{{ 'users.you' | transloco }}</span>
+        } @else {
+          <button app-btn="text" [class.gave]="u.active" [class.got]="!u.active" (click)="toggleUser(u)">
+            {{ (u.active ? 'users.disable' : 'users.enable') | transloco }}
+          </button>
+        }
+      </ng-template>
+      <app-responsive-table [columns]="userCols" [rows]="users()" [loading]="usersLoading()" [paginate]="false" [rowActions]="userActs" />
+      <div class="actions"><button app-btn icon="person_add" (click)="addUser()">{{ 'users.add' | transloco }}</button></div>
+    </div>
+  }
+
   <form class="card section" [formGroup]="ratesForm" (ngSubmit)="saveRates()">
     <h2>{{ 'settings.rates' | transloco }}</h2>
     <p class="muted small">{{ 'settings.ratesHint' | transloco }}</p>

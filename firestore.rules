@@ -1,6 +1,9 @@
 rules_version = '2';
 
-// Spray Hisab — single-admin app. Only the active owner can read or write data.
+// Patil Farm spray accounts. Only active users (role 'owner') can read or write data.
+// The ADMIN is the user who did the one-time setup (settings/setup.ownerUid): only the admin can
+// create more logins (from Settings → Users) or switch them off. Nobody can sign themselves up:
+// an auth account without a users/{uid} profile gets no access at all.
 // Farmers and drivers are records, not users.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -16,6 +19,10 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/users/$(request.auth.uid))
         && me().role == 'owner'
         && me().active == true;
+    }
+    function isAdmin() {
+      return isOwner()
+        && get(/databases/$(database)/documents/settings/setup).data.ownerUid == request.auth.uid;
     }
     function setupDone() {
       return exists(/databases/$(database)/documents/settings/setup);
@@ -51,15 +58,43 @@ service cloud.firestore {
     // ---- users ----
     match /users/{uid} {
       allow read: if isOwner() || (signedIn() && request.auth.uid == uid);
-      allow create: if isSetupBatch()
-        && uid == request.auth.uid
-        && request.resource.data.role == 'owner'
-        && request.resource.data.active == true;
-      // The owner may edit their own name / language but never their role or active flag.
-      allow update: if isOwner()
-        && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['name', 'lang', 'updatedAt', 'updatedBy']);
+      // 1) the one-time setup creates the admin; 2) the admin adds another login (never for themselves).
+      allow create: if (isSetupBatch()
+          && uid == request.auth.uid
+          && request.resource.data.role == 'owner'
+          && request.resource.data.active == true)
+        || (isAdmin()
+          && uid != request.auth.uid
+          && request.resource.data.role == 'owner'
+          && request.resource.data.active == true
+          && request.resource.data.username is string
+          && request.resource.data.name is string);
+      // Anyone may edit their own name / language (never role or active flag);
+      // the admin may also rename another user or switch them off / on.
+      allow update: if (isOwner()
+          && uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['name', 'lang', 'updatedAt', 'updatedBy']))
+        || (isAdmin()
+          && uid != request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['name', 'active', 'updatedAt', 'updatedBy'])
+          && request.resource.data.active is bool);
       allow delete: if false;
+    }
+
+    // ---- logins/{username}: recovery email for "Forgot password?" + username login ----
+    // Read one by exact username before sign-in (needed to log in / send the reset link); never listed.
+    // Only the signed-in owner of that username can write it.
+    match /logins/{username} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isOwner()
+        && me().username == username
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email is string
+        && request.resource.data.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$');
+      allow delete: if isOwner() && resource.data.uid == request.auth.uid;
     }
 
     // ---- settings ----

@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { NgTemplateOutlet } from '@angular/common';
+import { Location, NgTemplateOutlet } from '@angular/common';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Cursor } from '../core/db.service';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -16,7 +17,7 @@ import { PeopleService } from '../core/people.service';
 import { RatesService } from '../core/rates.service';
 import { SprayService } from '../core/spray.service';
 import { PageShell } from '../shared/page-shell';
-import { GunthaPipe, InrPipe, ShortDatePipe, formatGuntha, formatInr } from '../shared/pipes';
+import { GunthaPipe, InitialsPipe, InrPipe, ShortDatePipe, formatGuntha, formatInr } from '../shared/pipes';
 import { shortDate } from '../core/date.util';
 import { ScreenService } from '../shared/screen.service';
 import { UiService } from '../shared/ui.service';
@@ -32,7 +33,7 @@ const LEDGER_PAGE = 30;
 
 @Component({
   selector: 'app-farmer-detail',
-  imports: [AppButton, RouterLink, NgTemplateOutlet, MatButtonModule, MatIconModule, MatTabsModule, MatMenuModule, TranslocoPipe, PageShell, InrPipe, GunthaPipe, ShortDatePipe, ResponsiveTable, KpiCard, KpiGrid],
+  imports: [AppButton, RouterLink, NgTemplateOutlet, MatButtonModule, MatIconModule, MatTabsModule, MatMenuModule, MatProgressBarModule, TranslocoPipe, PageShell, InitialsPipe, InrPipe, GunthaPipe, ShortDatePipe, ResponsiveTable, KpiCard, KpiGrid],
   templateUrl: './farmer-detail.html',
   styleUrl: './farmer-detail.scss',
 })
@@ -47,6 +48,7 @@ export class FarmerDetail implements OnInit {
   private ui = inject(UiService);
   private router = inject(Router);
   private t = inject(TranslocoService);
+  private location = inject(Location);
 
   readonly farmer = signal<Doc<Farmer> | null>(null);
   readonly bal = signal<FarmerBalance>({ total: 0, received: 0, balance: 0, sprays: 0 });
@@ -158,6 +160,10 @@ export class FarmerDetail implements OnInit {
     }
   }
 
+  back(): void {
+    this.location.back();
+  }
+
   plotGuntha(p: Plot): number {
     return this.calc.calc(p, this.rates.rates()).guntha;
   }
@@ -174,6 +180,12 @@ export class FarmerDetail implements OnInit {
   async youGot(payment?: Doc<Payment>): Promise<void> {
     const f = this.farmer();
     if (!f) return;
+    // Phone: full-screen keypad page (khata style); it reloads this page on the way back.
+    if (this.screen.isPhone()) {
+      if (payment) void this.router.navigate(['/owner/pay', payment.id]);
+      else void this.router.navigate(['/owner/pay/new'], { queryParams: { type: 'farmer-in', personId: f.id } });
+      return;
+    }
     const ok = await this.ui.open<PaymentForm, PaymentFormData, boolean>(PaymentForm, {
       type: 'farmer-in',
       personId: f.id,
@@ -253,6 +265,26 @@ export class FarmerDetail implements OnInit {
     return lines.join('\n');
   }
 
+  /** UPI QR for the pending amount (scan on the spot, or share on WhatsApp). */
+  async showQr(text?: string): Promise<void> {
+    const f = this.farmer();
+    const app = this.rates.app();
+    if (!f) return;
+    if (!app?.upiId) {
+      this.ui.toast('upi.noId');
+      return;
+    }
+    const { UpiQr } = await import('../shared/upi-qr');
+    await this.ui.open(UpiQr, {
+      upiId: app.upiId,
+      payee: app.businessName || this.t.translate('app.name'),
+      farmerName: f.name,
+      mobile: f.mobile,
+      amount: Math.max(0, this.bal().balance),
+      text: text ?? (await this.billText()),
+    });
+  }
+
   async copyBill(): Promise<void> {
     const text = await this.billText();
     try {
@@ -263,8 +295,10 @@ export class FarmerDetail implements OnInit {
     }
   }
 
+  /** Pending > 0 and a UPI id in Settings → share the bill WITH a UPI QR picture; otherwise text only. */
   async sendWhatsApp(): Promise<void> {
     const text = await this.billText();
+    if (this.rates.app()?.upiId && this.bal().balance > 0) return this.showQr(text);
     const m = this.farmer()?.mobile;
     const url = `https://wa.me/${m ? '91' + m : ''}?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank', 'noopener');

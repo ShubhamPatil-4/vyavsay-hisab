@@ -1,5 +1,5 @@
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
-import { Location } from '@angular/common';
+import { Location, NgTemplateOutlet } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -22,7 +22,7 @@ import { SprayInput, SprayService } from '../core/spray.service';
 import { FarmerPicker } from '../shared/farmer-picker';
 import { DateField } from '../shared/date-field';
 import { PageShell } from '../shared/page-shell';
-import { GunthaPipe, InitialsPipe, InrPipe, ShortDatePipe } from '../shared/pipes';
+import { GunthaPipe, InitialsPipe, InrPipe, ShortDatePipe, formatInr } from '../shared/pipes';
 import { ScreenService } from '../shared/screen.service';
 import { UiService } from '../shared/ui.service';
 import { AppButton } from '../shared/button';
@@ -30,7 +30,8 @@ import { AppButton } from '../shared/button';
 /** Add / edit spray. Amounts auto-fill from the plot and current rates; saved sprays keep their locked rates. */
 @Component({
   selector: 'app-spray-form',
-  imports: [AppButton, 
+  imports: [AppButton,
+    NgTemplateOutlet,
     FormsModule,
     MatFormFieldModule,
     MatInputModule,
@@ -73,6 +74,8 @@ export class SprayForm implements OnInit {
   readonly existing = signal<Doc<Spray> | null>(null);
   readonly farmer = signal<Doc<Farmer> | null>(null);
   readonly plots = signal<Doc<Plot>[]>([]);
+  /** The farmer's Planned sprays (to replace the one a new Done spray fulfils). */
+  private readonly planned = signal<Doc<Spray>[]>([]);
   readonly plotSel = signal<string>('');
   readonly driverSel = signal<string>('');
   readonly sprayDate = signal(todayStr());
@@ -85,6 +88,10 @@ export class SprayForm implements OnInit {
   readonly busy = signal(false);
   readonly loading = signal(true);
   readonly submitted = signal(false);
+  /** Phone: medicine, guntha override, note, status, next spray stay folded under "More details". */
+  readonly showMore = signal(false);
+  /** Farmer came from the farmer page (or an existing spray) → no picker on the phone screen. */
+  readonly fixedFarmer = computed(() => !!this.existing() || !!this.farmerId());
 
   readonly plot = computed(() => this.plots().find((p) => p.id === this.plotSel()) ?? null);
   /** Locked rates for an existing spray; current rates for a new one. */
@@ -107,6 +114,10 @@ export class SprayForm implements OnInit {
   });
   readonly nextDate = computed(() => addDays(this.sprayDate(), this.repeatDays()));
   readonly today = todayStr();
+  /** New Done spray → the Planned spray of this plot it fulfils (deleted on save). */
+  readonly replaces = computed(() =>
+    this.existing() || this.status() !== 'done' || !this.plotSel() ? null : this.sprays.plannedToReplace(this.planned(), this.plotSel(), this.sprayDate()),
+  );
   readonly canSave = computed(() => !!this.farmer() && !!this.plot() && !!this.sprayDate() && this.guntha() > 0 && !this.readOnly());
 
   /** Medicine names used before on this device — shown as quick suggestions. */
@@ -172,13 +183,24 @@ export class SprayForm implements OnInit {
     this.farmer.set(f);
     this.plotSel.set('');
     this.plots.set([]);
+    this.planned.set([]);
     if (f) await this.loadPlots(f.id);
   }
 
   private async loadPlots(farmerId: string): Promise<void> {
+    if (!this.existing()) {
+      this.sprays
+        .plannedForFarmer(farmerId)
+        .then((l) => this.farmer()?.id === farmerId && this.planned.set(l))
+        .catch(() => this.planned.set([]));
+    }
     const p = await this.people.plots(farmerId);
     this.plots.set(p);
     if (p.length === 1 && !this.plotSel()) this.plotSel.set(p[0].id);
+  }
+
+  back(): void {
+    this.location.back();
   }
 
   num(v: unknown): number | null {
@@ -221,12 +243,17 @@ export class SprayForm implements OnInit {
       status: this.status(),
     };
     this.busy.set(true);
-    if (v.medicine) saveMedicine(v.medicine);
     try {
-      const r = await this.sprays.saveSpray(v, e?.id, this.alsoNext() ? { days: this.repeatDays() } : undefined);
+      // Same plot already sprayed (Done) on this day? Probably a double entry → ask first.
+      if (!e && v.status === 'done') {
+        const dup = await this.sprays.doneOn(p.id, v.date).catch(() => null);
+        if (dup && !(await this.ui.confirm({ title: 'sf.dupTitle', message: 'sf.dupMsg', params: { plot: p.name, amount: formatInr(dup.amount) }, ok: 'sf.saveAgain' }))) return;
+      }
+      if (v.medicine) saveMedicine(v.medicine);
+      const r = await this.sprays.saveSpray(v, e?.id, this.alsoNext() ? { days: this.repeatDays() } : undefined, this.replaces()?.id);
       this.ui.saved(r);
-      if (e) this.location.back();
-      else await this.router.navigate(['/owner/farmers', f.id]);
+      if (e || this.farmerId()) this.location.back();
+      else await this.router.navigate(['/owner/farmers', f.id], { replaceUrl: true });
     } catch (err) {
       this.ui.error(err);
     } finally {

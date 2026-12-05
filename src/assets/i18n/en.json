@@ -15,7 +15,8 @@
     "settings": "Settings",
     "more": "More",
     "menu": "Main menu",
-    "profile": "Profile"
+    "profile": "Profile",
+    "overview": "Overview"
   },
   "role": {
     "owner": "Owner"
@@ -53,7 +54,7 @@
     "changePassword": "Change password",
     "passwordChanged": "Password changed",
     "mobile": "Mobile number",
-    "forgotHint": "Forgot your password? Reset it with the reset-password script (see README).",
+    "forgotHint": "Forgot your password? Ask the admin. The admin can reset it with the reset-password tool on the computer.",
     "err": {
       "wrong": "Wrong username or password.",
       "inactive": "This account is disabled.",
@@ -61,7 +62,8 @@
       "exists": "This username is already taken.",
       "weak": "Password is too weak (at least 6 characters).",
       "network": "No internet connection. Please try again.",
-      "unknown": "Something went wrong. Please try again."
+      "unknown": "Something went wrong. Please try again.",
+      "tooMany": "Too many wrong tries. Wait a few minutes and try again."
     }
   },
   "setup": {
@@ -393,7 +395,11 @@
     "plannedNote": "Planned sprays are not counted in the farmer's balance until marked Done.",
     "save": "Save spray",
     "update": "Update spray",
-    "missing": "Choose farmer, plot and date to save."
+    "missing": "Choose farmer, plot and date to save.",
+    "replacesPlanned": "This replaces the planned spray of {{date}} (it is removed from the due list).",
+    "dupTitle": "Already entered today?",
+    "dupMsg": "{{plot}} already has a spray saved for this date ({{amount}}). Save another one?",
+    "saveAgain": "Yes, save again"
   },
   "fl": {
     "subtitle": "Balances, quick spray / payment and contact for every farmer.",
@@ -449,5 +455,73 @@
     "full": "Full amount",
     "after": "Pending after this: {{v}}",
     "saveAmt": "Save {{v}}"
+  },
+  "more": {
+    "language": "Language"
+  },
+  "kh": {
+    "viewReports": "View reports",
+    "bill": "Bill",
+    "g": "G",
+    "entries": "Entries",
+    "bal": "Bal.",
+    "gaveTo": "You gave {{v}} to {{name}}",
+    "gotFrom": "You got {{v}} from {{name}}",
+    "paidTo": "You paid {{v}} to {{name}}",
+    "enterAmount": "Enter amount",
+    "moreDetails": "More details (medicine, note, next spray)",
+    "lessDetails": "Hide details",
+    "keypad": "Amount keypad",
+    "backspace": "Delete last digit"
+  },
+  "users": {
+    "title": "Users (logins)",
+    "hint": "Only you (the admin) can add logins. New users can add farmers, sprays and payments, but cannot manage users.",
+    "add": "Add user",
+    "addHint": "Give this person a username and password. They log in on the same login page.",
+    "create": "Create login",
+    "created": "Login created",
+    "status": "Active",
+    "you": "You (admin)",
+    "disable": "Switch off",
+    "enable": "Switch on",
+    "disableTitle": "Switch off this login?",
+    "disableMsg": "{{name}} will be logged out and cannot log in until you switch the login on again. Their entries stay."
+  },
+  "forgot": {
+    "link": "Forgot password?",
+    "hint": "We will send a reset link to the recovery email saved for username \"{{user}}\".",
+    "send": "Send reset link",
+    "sent": "Reset link sent to {{email}}.",
+    "sentHint": "Open the email (check Spam too), set a new password, then log in here.",
+    "none": "This username has no recovery email. Ask the admin to reset your password.",
+    "needUser": "Type your username above first.",
+    "close": "Close"
+  },
+  "recovery": {
+    "title": "Recovery email",
+    "hint": "Used only if you forget your password: the login page can send a reset link to this email. Use your own Gmail.",
+    "current": "Now",
+    "none": "Not added",
+    "email": "Your email (Gmail)",
+    "save": "Send confirmation link",
+    "sent": "Confirmation link sent to {{email}}.",
+    "sentHint": "Open that email and tap the link. After that, \"Forgot password?\" on the login page works for you. You may be asked to log in again.",
+    "err": {
+      "used": "This email is already used by another login.",
+      "invalid": "This email address is not valid.",
+      "notAllowed": "Email change is turned off in Firebase. Ask the admin."
+    }
+  },
+  "upi": {
+    "title": "UPI payment QR",
+    "qr": "UPI QR",
+    "scan": "Scan with GPay / PhonePe / Paytm / BHIM",
+    "hint": "The farmer can scan this right now, or you can send it on WhatsApp. The amount is filled in automatically.",
+    "share": "Share on WhatsApp",
+    "download": "Download",
+    "attachHint": "QR picture saved — attach it in the WhatsApp chat (📎).",
+    "noId": "Add your UPI id in Settings → Business to make a QR.",
+    "msg": "नमस्कार {{name}},\nफवारणीची बाकी रक्कम: {{amount}}\nखालील QR स्कॅन करून किंवा UPI: {{upi}} वर पैसे पाठवा.\nधन्यवाद!"
   }
 }

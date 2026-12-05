@@ -156,15 +156,37 @@
         }
       </button>
 
-      <div class="help">
-        <mat-icon>help_outline</mat-icon>
-        <p>{{ 'auth.forgotHint' | transloco }}</p>
-      </div>
-
-      <a class="setup-link" routerLink="/setup">
-        <mat-icon>admin_panel_settings</mat-icon>
-        {{ 'setup.link' | transloco }}
-      </a>
+      <!-- Forgot password: reset link to the user's recovery email -->
+      @if (!forgotOpen()) {
+        <button type="button" class="forgot-link" (click)="openForgot()">
+          <mat-icon>help_outline</mat-icon>{{ 'forgot.link' | transloco }}
+        </button>
+      } @else {
+        <div class="help forgot" role="region" [attr.aria-label]="'forgot.link' | transloco">
+          <mat-icon>lock_reset</mat-icon>
+          <div class="forgot-body">
+            @if (forgotSentTo(); as to) {
+              <p><strong>{{ 'forgot.sent' | transloco: { email: to } }}</strong></p>
+              <p>{{ 'forgot.sentHint' | transloco }}</p>
+            } @else if (forgotNone()) {
+              <p>{{ 'forgot.none' | transloco }}</p>
+            } @else {
+              <p>{{ 'forgot.hint' | transloco: { user: form.controls.username.value || '—' } }}</p>
+            }
+            @if (forgotError()) {
+              <p class="gave">{{ forgotError()! | transloco }}</p>
+            }
+            <div class="forgot-actions">
+              @if (!forgotSentTo()) {
+                <button app-btn="outline" type="button" icon="send" [loading]="forgotBusy()" [disabled]="forgotBusy()" (click)="sendReset()">
+                  {{ 'forgot.send' | transloco }}
+                </button>
+              }
+              <button app-btn="text" type="button" (click)="closeForgot()">{{ 'forgot.close' | transloco }}</button>
+            </div>
+          </div>
+        </div>
+      }
 
       <p class="secure"><mat-icon>verified_user</mat-icon>{{ 'auth.secure' | transloco }}</p>
     </form>

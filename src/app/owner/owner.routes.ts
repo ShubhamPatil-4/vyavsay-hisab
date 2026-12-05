@@ -1,19 +1,23 @@
 import { Routes } from '@angular/router';
 import { LayoutShell, NavItem } from '../shared/layout-shell';
 
-/** Phone bottom bar: Home, Farmers, Add Spray, Payments, More (rest). */
+/**
+ * Phone (khata style, user's choice): bottom bar = Home (overview) + Farmers + More.
+ * Tablet / desktop: icon rail with everything except "More".
+ */
 export const OWNER_NAV: NavItem[] = [
-  { path: '/owner', icon: 'home', label: 'nav.home', bottom: true, exact: true },
+  { path: '/owner/overview', icon: 'home', label: 'nav.home', exact: true, bottom: true },
   { path: '/owner/farmers', icon: 'groups', label: 'nav.farmers', bottom: true },
-  { path: '/owner/spray/new', icon: 'add_circle', label: 'nav.addSpray', bottom: true, exact: true },
-  { path: '/owner/payments', icon: 'payments', label: 'nav.payments', bottom: true },
-  { path: '/owner/sprays', icon: 'water_drop', label: 'nav.sprays' },
-  { path: '/owner/drivers', icon: 'agriculture', label: 'nav.drivers' },
-  { path: '/owner/calculator', icon: 'calculate', label: 'nav.calculator' },
-  { path: '/owner/reports', icon: 'bar_chart', label: 'nav.reports' },
+  { path: '/owner/spray/new', icon: 'add_circle', label: 'nav.addSpray', exact: true, only: 'wide' },
+  { path: '/owner/payments', icon: 'payments', label: 'nav.payments', only: 'wide' },
+  { path: '/owner/sprays', icon: 'water_drop', label: 'nav.sprays', only: 'wide' },
+  { path: '/owner/drivers', icon: 'agriculture', label: 'nav.drivers', only: 'wide' },
+  { path: '/owner/calculator', icon: 'calculate', label: 'nav.calculator', only: 'wide' },
+  { path: '/owner/reports', icon: 'bar_chart', label: 'nav.reports', only: 'wide' },
   // Seasons screen hidden for now (feature not offered yet). A season is still auto-created in the background.
   // { path: '/owner/seasons', icon: 'event', label: 'nav.seasons' },
-  { path: '/owner/settings', icon: 'settings', label: 'nav.settings' },
+  { path: '/owner/settings', icon: 'settings', label: 'nav.settings', only: 'wide' },
+  { path: '/owner/more', icon: 'more_horiz', label: 'nav.more', bottom: true, only: 'phone' },
 ];
 
 export const OWNER_ROUTES: Routes = [
@@ -22,13 +26,18 @@ export const OWNER_ROUTES: Routes = [
     component: LayoutShell,
     data: { nav: OWNER_NAV },
     children: [
-      { path: '', loadComponent: () => import('./dashboard').then((m) => m.Dashboard) },
+      // Home = the overview (dashboard) on every screen size.
+      { path: '', pathMatch: 'full', redirectTo: 'overview' },
+      { path: 'overview', loadComponent: () => import('./dashboard').then((m) => m.Dashboard) },
+      { path: 'more', loadComponent: () => import('./more').then((m) => m.More) },
       { path: 'calculator', loadComponent: () => import('./calculator').then((m) => m.Calculator) },
       { path: 'farmers', loadComponent: () => import('./farmers').then((m) => m.Farmers) },
       { path: 'farmers/new', loadComponent: () => import('./farmer-new').then((m) => m.FarmerNew) },
       { path: 'farmers/:id', loadComponent: () => import('./farmer-detail').then((m) => m.FarmerDetail) },
       { path: 'spray/new', loadComponent: () => import('./spray-form').then((m) => m.SprayForm) },
       { path: 'spray/:id', loadComponent: () => import('./spray-form').then((m) => m.SprayForm) },
+      { path: 'pay/new', loadComponent: () => import('./payment-page').then((m) => m.PaymentPage) },
+      { path: 'pay/:id', loadComponent: () => import('./payment-page').then((m) => m.PaymentPage) },
       { path: 'sprays', loadComponent: () => import('./sprays').then((m) => m.Sprays) },
       { path: 'payments', loadComponent: () => import('./payments').then((m) => m.Payments) },
       { path: 'drivers', loadComponent: () => import('./drivers').then((m) => m.Drivers) },

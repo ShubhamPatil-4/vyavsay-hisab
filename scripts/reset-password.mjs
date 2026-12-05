@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { initializeApp, cert, applicationDefault } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
+import { getFirestore } from 'firebase-admin/firestore';
 
 const EMAIL_DOMAIN = 'sprayhisab.app';
 const [, , username, newPassword] = process.argv;
@@ -49,10 +50,18 @@ if (emulator) {
   process.exit(1);
 }
 
-const email = `${username.trim().toLowerCase()}@${EMAIL_DOMAIN}`;
+const uname = username.trim().toLowerCase();
+const email = `${uname}@${EMAIL_DOMAIN}`;
 try {
   const auth = getAuth(app);
-  const user = await auth.getUserByEmail(email);
+  // A user who added a recovery email has been moved to that email — find them through logins/{username}.
+  let user = await auth.getUserByEmail(email).catch(() => null);
+  if (!user) {
+    const login = await getFirestore(app).doc(`logins/${uname}`).get().catch(() => null);
+    const uid = login?.exists ? login.data().uid : null;
+    if (!uid) throw Object.assign(new Error('not found'), { code: 'auth/user-not-found' });
+    user = await auth.getUser(uid);
+  }
   await auth.updateUser(user.uid, { password: newPassword });
   console.log(`Password updated for "${username}"${emulator ? ' (emulator)' : ''}.`);
 } catch (e) {

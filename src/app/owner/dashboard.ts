@@ -140,8 +140,8 @@ export class Dashboard implements OnInit {
   private async loadPending(): Promise<void> {
     try {
       this.pending.set((await this.balance.pending()).fromFarmers);
-    } catch {
-      /* offline */
+    } catch (e) {
+      console.warn('pending', e); // a missing-index error carries a "create index" link
     }
   }
 

@@ -22,8 +22,10 @@ export interface NavItem {
   path: string;
   icon: string;
   label: string;
-  /** Shown in the phone bottom bar (max 4 + "More"). */
+  /** Shown in the phone bottom bar. */
   bottom?: boolean;
+  /** Only on phones (bottom bar) or only on tablet/desktop (side rail). */
+  only?: 'phone' | 'wide';
   exact?: boolean;
 }
 
@@ -57,25 +59,22 @@ export class LayoutShell {
   private router = inject(Router);
 
   readonly nav = toSignal(this.route.data.pipe(map((d) => (d['nav'] ?? []) as NavItem[])), { initialValue: [] as NavItem[] });
-  readonly bottomItems = computed(() => {
-    const all = this.nav();
-    return all.length <= 5 ? all : all.filter((n) => n.bottom).slice(0, 4);
-  });
-  readonly moreItems = computed(() => {
-    const all = this.nav();
-    return all.length <= 5 ? [] : all.filter((n) => !this.bottomItems().includes(n));
-  });
-  readonly moreActive = computed(() => {
-    this.url();
-    return this.moreItems().some((n) => this.router.isActive(n.path, { paths: 'subset', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' }));
-  });
+  readonly railItems = computed(() => this.nav().filter((n) => n.only !== 'phone'));
+  readonly bottomItems = computed(() => this.nav().filter((n) => n.bottom && n.only !== 'wide'));
   private url = toSignal(this.router.events.pipe(map(() => this.router.url)), { initialValue: this.router.url });
+  /** Phone: full-screen khata pages (farmer ledger, You gave / You got) hide the bottom bar — they have their own buttons. */
+  readonly hideBottom = computed(() => /^\/owner\/(farmers\/(?!new)[^/?#]+|spray\/|pay\/)/.test(this.url()));
 
   readonly title = computed(() => this.rates.app()?.businessName || '');
 
   async changePassword(): Promise<void> {
     const { ChangePassword } = await import('../auth/change-password');
     await this.ui.open(ChangePassword);
+  }
+
+  async recoveryEmail(): Promise<void> {
+    const { RecoveryEmail } = await import('../auth/recovery-email');
+    await this.ui.open(RecoveryEmail);
   }
 
   logout(): Promise<void> {

@@ -1,0 +1,42 @@
+<h2 mat-dialog-title>{{ 'recovery.title' | transloco }}</h2>
+@if (sentTo(); as to) {
+  <mat-dialog-content class="stack">
+    <p class="got"><mat-icon>mark_email_read</mat-icon> {{ 'recovery.sent' | transloco: { email: to } }}</p>
+    <p class="muted small">{{ 'recovery.sentHint' | transloco }}</p>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button app-btn type="button" [mat-dialog-close]="true">{{ 'common.ok' | transloco }}</button>
+  </mat-dialog-actions>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <mat-dialog-content class="stack">
+      <p class="muted small">{{ 'recovery.hint' | transloco }}</p>
+      <p class="small">
+        {{ 'recovery.current' | transloco }}:
+        <strong>{{ auth.recoveryEmail() ?? ('recovery.none' | transloco) }}</strong>
+      </p>
+      <mat-form-field>
+        <mat-label>{{ 'recovery.email' | transloco }}</mat-label>
+        <mat-icon matPrefix>alternate_email</mat-icon>
+        <input matInput formControlName="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="name@gmail.com" cdkFocusInitial />
+        <mat-error><app-field-error [control]="form.controls.email" /></mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ 'auth.oldPassword' | transloco }}</mat-label>
+        <mat-icon matPrefix>lock_outline</mat-icon>
+        <input matInput formControlName="password" type="password" autocomplete="current-password" />
+        <mat-error><app-field-error [control]="form.controls.password" /></mat-error>
+      </mat-form-field>
+      @if (error()) {
+        <p class="form-error" role="alert">{{ error()! | transloco }}</p>
+      }
+      @if (busy()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button app-btn="text" type="button" mat-dialog-close>{{ 'common.cancel' | transloco }}</button>
+      <button app-btn type="submit" icon="send" [disabled]="busy()">{{ 'recovery.save' | transloco }}</button>
+    </mat-dialog-actions>
+  </form>
+}

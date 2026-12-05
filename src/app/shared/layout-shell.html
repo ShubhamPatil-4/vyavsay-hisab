@@ -42,6 +42,9 @@
       }
     </button>
     <mat-divider />
+    <button mat-menu-item (click)="recoveryEmail()">
+      <mat-icon>alternate_email</mat-icon><span>{{ 'recovery.title' | transloco }}</span>
+    </button>
     <button mat-menu-item (click)="changePassword()">
       <mat-icon>password</mat-icon><span>{{ 'auth.changePassword' | transloco }}</span>
     </button>
@@ -54,7 +57,7 @@
 @if (!screen.isPhone()) {
   <!-- Tablet + desktop: floating rounded icon sidebar (labels as tooltips) -->
   <nav class="rail" [attr.aria-label]="'nav.menu' | transloco">
-    @for (n of nav(); track n.path) {
+    @for (n of railItems(); track n.path) {
       <a
         class="rail-item"
         [routerLink]="n.path"
@@ -70,26 +73,15 @@
   </nav>
   <main class="content with-rail"><router-outlet /></main>
 } @else {
-  <main class="content phone"><router-outlet /></main>
-  <nav class="bottom-nav" [attr.aria-label]="'nav.menu' | transloco">
-    @for (n of bottomItems(); track n.path) {
-      <a class="bn-item" [routerLink]="n.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !!n.exact }">
-        <mat-icon>{{ n.icon }}</mat-icon>
-        <span>{{ n.label | transloco }}</span>
-      </a>
-    }
-    @if (moreItems().length) {
-      <button class="bn-item" type="button" [class.active]="moreActive()" [matMenuTriggerFor]="moreMenu">
-        <mat-icon>more_horiz</mat-icon>
-        <span>{{ 'nav.more' | transloco }}</span>
-      </button>
-      <mat-menu #moreMenu="matMenu" yPosition="above">
-        @for (n of moreItems(); track n.path) {
-          <a mat-menu-item [routerLink]="n.path">
-            <mat-icon>{{ n.icon }}</mat-icon><span>{{ n.label | transloco }}</span>
-          </a>
-        }
-      </mat-menu>
-    }
-  </nav>
+  <main class="content phone" [class.no-nav]="hideBottom()"><router-outlet /></main>
+  @if (!hideBottom()) {
+    <nav class="bottom-nav" [attr.aria-label]="'nav.menu' | transloco">
+      @for (n of bottomItems(); track n.path) {
+        <a class="bn-item" [routerLink]="n.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !!n.exact }">
+          <mat-icon>{{ n.icon }}</mat-icon>
+          <span>{{ n.label | transloco }}</span>
+        </a>
+      }
+    </nav>
+  }
 }

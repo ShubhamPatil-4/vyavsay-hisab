@@ -1,16 +1,16 @@
-// npm start (default local run) = DEMO MODE: no Firebase, no Java needed.
-// Fixed login admin / admin123, sample Marathi data kept in this browser's localStorage.
-// For the real local database use `npm run start:emulators` (environment.emulators.ts).
+// npm start (default local run) = the REAL Firebase project (patil-farm-f7bfa), same data as the live site.
+// Log in with your real owner username + password.
+// For a throw-away local database use `npm run start:emulators` (environment.emulators.ts).
 export const environment = {
   production: false,
   useEmulators: false,
-  demo: true,
+  demo: false,
   firebase: {
-    apiKey: 'demo-key',
-    authDomain: 'demo-spray-hisab.firebaseapp.com',
-    projectId: 'demo-spray-hisab',
-    appId: 'demo-app',
-    messagingSenderId: '0',
+    apiKey: 'AIzaSyBg0uTWF9rmMuLk5jEGmt_XrIvdpJdK2Vs',
+    authDomain: 'patil-farm-f7bfa.firebaseapp.com',
+    projectId: 'patil-farm-f7bfa',
+    appId: '1:152537997997:web:267cff59b67b063634dc24',
+    messagingSenderId: '152537997997',
   },
   emailDomain: 'sprayhisab.app',
 };

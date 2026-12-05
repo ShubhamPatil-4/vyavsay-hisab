@@ -228,6 +228,10 @@
 .content.phone {
   padding-bottom: calc(88px + env(safe-area-inset-bottom));
 }
+/* Full-screen khata pages: no bottom bar; the page's own fixed buttons need the room instead. */
+.content.phone.no-nav {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
 
 .bottom-nav {
   position: fixed;

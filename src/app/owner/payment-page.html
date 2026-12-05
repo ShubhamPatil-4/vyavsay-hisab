@@ -1,0 +1,65 @@
+<div class="page" [class.in]="isIn()" [class.out]="!isIn()">
+  <!-- Header: "You got ₹ 500 from Mayur" -->
+  <header class="top">
+    <button mat-icon-button type="button" (click)="back()" [attr.aria-label]="'common.back' | transloco"><mat-icon>arrow_back</mat-icon></button>
+    <h1>{{ (isIn() ? 'kh.gotFrom' : 'kh.paidTo') | transloco: { v: (amount() | inr), name: who()?.name ?? '' } }}</h1>
+    @if (existing() && !closed()) {
+      <button mat-icon-button type="button" class="gave" (click)="remove()" [attr.aria-label]="'common.delete' | transloco"><mat-icon>delete</mat-icon></button>
+    }
+  </header>
+  @if (loading() || busy()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (closed()) {
+    <p class="banner"><mat-icon>lock</mat-icon>{{ 'season.closedReadOnly' | transloco }}</p>
+  }
+
+  <!-- Amount (typed only with the keypad below) -->
+  <div class="amount-box" [class.empty]="!expr()">
+    <span class="rs">₹</span>
+    <span class="expr num">{{ expr() || ('kh.enterAmount' | transloco) }}</span>
+    @if (showResult()) {
+      <span class="result num">= {{ amount() | inr }}</span>
+    }
+  </div>
+
+  @if (due() !== null && !existing()) {
+    <div class="due-row">
+      <span [class.gave]="due()! > 0 && isIn()" [class.muted]="due()! <= 0">
+        {{ (due()! > 0 ? 'pm.pending' : 'pm.nothingDue') | transloco: { v: (due()! | inr) } }}
+      </span>
+      @if (due()! > 0) {
+        <button type="button" class="chip" (click)="fillDue()">{{ 'pm.full' | transloco }}</button>
+      }
+    </div>
+  }
+
+  <!-- Mode -->
+  <div class="modes" role="radiogroup" [attr.aria-label]="'payment.mode' | transloco">
+    @for (m of modes; track m.value) {
+      <button type="button" role="radio" class="mode" [class.on]="mode() === m.value" [attr.aria-checked]="mode() === m.value" (click)="mode.set(m.value)" [disabled]="closed()">
+        <mat-icon>{{ m.icon }}</mat-icon>{{ 'payment.modes.' + m.value | transloco }}
+      </button>
+    }
+  </div>
+
+  <!-- Date + note -->
+  <div class="row2">
+    <app-date-field [value]="date()" (valueChange)="date.set($event)" [disabled]="closed()" />
+    <mat-form-field>
+      <mat-label>{{ 'common.note' | transloco }} ({{ 'common.optional' | transloco }})</mat-label>
+      <input matInput [ngModel]="note()" (ngModelChange)="note.set($event)" maxlength="200" [disabled]="closed()" />
+    </mat-form-field>
+  </div>
+
+  <!-- Bottom: save + keypad -->
+  <div class="bottom">
+    <button app-btn size="lg" [class.btn-got]="isIn()" [class.btn-gave]="!isIn()" class="save" type="button" [disabled]="!canSave()" [loading]="busy()" (click)="save()">
+      {{ 'common.save' | transloco }}
+    </button>
+    @if (!closed()) {
+      <app-amount-pad [(expr)]="expr" />
+    }
+  </div>
+</div>

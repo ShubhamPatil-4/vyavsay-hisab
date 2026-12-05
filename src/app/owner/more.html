@@ -1,0 +1,46 @@
+<div class="me card">
+  <span class="avatar">{{ auth.profile()?.name | initials }}</span>
+  <span class="who">
+    <strong>{{ auth.profile()?.name }}</strong>
+    <small class="muted">{{ auth.profile()?.username }}</small>
+  </span>
+</div>
+
+<nav class="list card" [attr.aria-label]="'nav.more' | transloco">
+  @for (l of links; track l.path) {
+    <a class="row" [routerLink]="l.path">
+      <span [class]="'ic ' + l.tone"><mat-icon>{{ l.icon }}</mat-icon></span>
+      <span class="label">{{ l.label | transloco }}</span>
+      <mat-icon class="chev">chevron_right</mat-icon>
+    </a>
+  }
+</nav>
+
+<div class="list card">
+  <div class="row static">
+    <span class="ic green"><mat-icon>translate</mat-icon></span>
+    <span class="label">{{ 'more.language' | transloco }}</span>
+    <app-lang-toggle />
+  </div>
+  <button type="button" class="row" (click)="theme.toggle()">
+    <span class="ic blue"><mat-icon>{{ theme.theme() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon></span>
+    <span class="label">{{ (theme.theme() === 'dark' ? 'theme.light' : 'theme.dark') | transloco }}</span>
+  </button>
+  <button type="button" class="row" (click)="recoveryEmail()">
+    <span class="ic blue"><mat-icon>alternate_email</mat-icon></span>
+    <span class="label">
+      {{ 'recovery.title' | transloco }}
+      <small class="muted sub">{{ auth.recoveryEmail() ?? ('recovery.none' | transloco) }}</small>
+    </span>
+    <mat-icon class="chev">chevron_right</mat-icon>
+  </button>
+  <button type="button" class="row" (click)="changePassword()">
+    <span class="ic orange"><mat-icon>password</mat-icon></span>
+    <span class="label">{{ 'auth.changePassword' | transloco }}</span>
+    <mat-icon class="chev">chevron_right</mat-icon>
+  </button>
+  <button type="button" class="row" (click)="logout()">
+    <span class="ic red"><mat-icon>logout</mat-icon></span>
+    <span class="label gave">{{ 'auth.logout' | transloco }}</span>
+  </button>
+</div>
