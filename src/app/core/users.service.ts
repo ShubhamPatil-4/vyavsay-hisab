@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { deleteApp, initializeApp } from 'firebase/app';
 import { connectAuthEmulator, createUserWithEmailAndPassword, inMemoryPersistence, initializeAuth, signOut } from 'firebase/auth';
 import { environment } from '../../environments/environment';
@@ -19,6 +19,14 @@ export class UsersService {
 
   private readonly adminUid = signal<string | null>(null);
   readonly isAdmin = computed(() => !!this.auth.user() && this.auth.user()!.uid === this.adminUid());
+
+  constructor() {
+    // Know who the admin is as soon as someone is signed in (admin-only buttons: Users, Delete farmer/driver).
+    effect(() => {
+      if (this.auth.user()) void this.loadAdmin();
+      else this.adminUid.set(null);
+    });
+  }
 
   /** Reads settings/setup once to know who the admin is. */
   async loadAdmin(): Promise<boolean> {

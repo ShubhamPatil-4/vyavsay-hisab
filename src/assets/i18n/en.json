@@ -478,7 +478,7 @@
   },
   "users": {
     "title": "Users (logins)",
-    "hint": "Only you (the admin) can add logins. New users can add farmers, sprays and payments, but cannot manage users.",
+    "hint": "Only you (the admin) can add logins. New users can add farmers, sprays and payments, but cannot manage users, open Settings or delete farmers / drivers.",
     "add": "Add user",
     "addHint": "Give this person a username and password. They log in on the same login page.",
     "create": "Create login",
@@ -488,7 +488,8 @@
     "disable": "Switch off",
     "enable": "Switch on",
     "disableTitle": "Switch off this login?",
-    "disableMsg": "{{name}} will be logged out and cannot log in until you switch the login on again. Their entries stay."
+    "disableMsg": "{{name}} will be logged out and cannot log in until you switch the login on again. Their entries stay.",
+    "adminOnly": "Only the admin can delete farmers and drivers."
   },
   "forgot": {
     "link": "Forgot password?",

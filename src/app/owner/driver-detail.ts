@@ -15,6 +15,7 @@ import { PageShell } from '../shared/page-shell';
 import { GunthaPipe, InrPipe } from '../shared/pipes';
 import { Col, ResponsiveTable } from '../shared/responsive-table';
 import { UiService } from '../shared/ui.service';
+import { UsersService } from '../core/users.service';
 import { KpiCard, KpiGrid } from '../shared/kpi';
 import { PersonForm } from './farmer-form';
 import { PaymentForm, PaymentFormData } from './payment-form';
@@ -35,6 +36,8 @@ export class DriverDetail implements OnInit {
   private balance = inject(BalanceService);
   private spraySvc = inject(SprayService);
   private ui = inject(UiService);
+  /** Delete driver is admin-only (also enforced by firestore.rules). */
+  readonly users = inject(UsersService);
   private router = inject(Router);
 
   readonly driver = signal<Doc<Driver> | null>(null);
@@ -133,13 +136,21 @@ export class DriverDetail implements OnInit {
   async remove(): Promise<void> {
     const d = this.driver();
     if (!d) return;
+    if (!this.users.isAdmin()) {
+      this.ui.toast('users.adminOnly');
+      return;
+    }
     if (await this.people.hasRecords('driver', d.id)) {
       this.ui.toast('driver.hasRecords');
       return;
     }
     if (!(await this.ui.confirmDelete(d.name))) return;
-    await this.people.deleteDriver(d.id);
-    this.ui.toast('common.deleted');
-    await this.router.navigateByUrl('/owner/drivers');
+    try {
+      await this.people.deleteDriver(d.id);
+      this.ui.toast('common.deleted');
+      await this.router.navigateByUrl('/owner/drivers');
+    } catch (e) {
+      this.ui.error(e);
+    }
   }
 }

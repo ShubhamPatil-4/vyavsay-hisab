@@ -7,7 +7,7 @@
 </div>
 
 <nav class="list card" [attr.aria-label]="'nav.more' | transloco">
-  @for (l of links; track l.path) {
+  @for (l of links(); track l.path) {
     <a class="row" [routerLink]="l.path">
       <span [class]="'ic ' + l.tone"><mat-icon>{{ l.icon }}</mat-icon></span>
       <span class="label">{{ l.label | transloco }}</span>

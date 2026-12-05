@@ -245,3 +245,37 @@ describe('logins/{username} (recovery email lookup)', () => {
     await assertFails(setDoc(doc(stranger, 'logins/owner'), { uid: STRANGER, email: 'evil@gmail.com' }));
   });
 });
+
+describe('deleting farmers and drivers', () => {
+  const STAFF = 'staff-uid';
+  it('only the admin can delete; other users can still add and edit', async () => {
+    await seed();
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'users', STAFF), { name: 'S', username: 'staff', role: 'owner', lang: 'mr', active: true });
+      await setDoc(doc(ctx.firestore(), 'drivers/d1'), { name: 'Raju' });
+    });
+    const staff = env.authenticatedContext(STAFF).firestore();
+    await assertSucceeds(updateDoc(doc(staff, 'farmers/f1'), { village: 'Satara' }));
+    await assertSucceeds(setDoc(doc(staff, 'drivers/d2'), { name: 'Sham' }));
+    await assertFails(deleteDoc(doc(staff, 'farmers/f1')));
+    await assertFails(deleteDoc(doc(staff, 'drivers/d1')));
+    const admin = env.authenticatedContext(OWNER).firestore();
+    await assertSucceeds(deleteDoc(doc(admin, 'farmers/f1')));
+    await assertSucceeds(deleteDoc(doc(admin, 'drivers/d1')));
+  });
+});
+
+describe('settings', () => {
+  it('every user can read settings; only the admin can change them', async () => {
+    await seed();
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), 'users', 'staff-uid'), { name: 'S', username: 'staff', role: 'owner', lang: 'mr', active: true }),
+    );
+    const staff = env.authenticatedContext('staff-uid').firestore();
+    await assertSucceeds(getDoc(doc(staff, 'settings/rates')));
+    await assertFails(setDoc(doc(staff, 'settings/rates'), { rate: 1 }, { merge: true }));
+    await assertFails(setDoc(doc(staff, 'settings/app'), { upiId: 'evil@upi' }, { merge: true }));
+    const admin = env.authenticatedContext(OWNER).firestore();
+    await assertSucceeds(setDoc(doc(admin, 'settings/rates'), { rate: 50 }, { merge: true }));
+  });
+});

@@ -10,6 +10,7 @@ import { MatListModule } from '@angular/material/list';
 import { MatDividerModule } from '@angular/material/divider';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AuthService } from '../core/auth.service';
+import { UsersService } from '../core/users.service';
 import { RatesService } from '../core/rates.service';
 import { ThemeService } from '../core/theme.service';
 import { ScreenService } from './screen.service';
@@ -26,6 +27,8 @@ export interface NavItem {
   bottom?: boolean;
   /** Only on phones (bottom bar) or only on tablet/desktop (side rail). */
   only?: 'phone' | 'wide';
+  /** Shown to the admin only (e.g. Settings). */
+  admin?: boolean;
   exact?: boolean;
 }
 
@@ -59,8 +62,10 @@ export class LayoutShell {
   private router = inject(Router);
 
   readonly nav = toSignal(this.route.data.pipe(map((d) => (d['nav'] ?? []) as NavItem[])), { initialValue: [] as NavItem[] });
-  readonly railItems = computed(() => this.nav().filter((n) => n.only !== 'phone'));
-  readonly bottomItems = computed(() => this.nav().filter((n) => n.bottom && n.only !== 'wide'));
+  private users = inject(UsersService);
+  private visible = computed(() => this.nav().filter((n) => !n.admin || this.users.isAdmin()));
+  readonly railItems = computed(() => this.visible().filter((n) => n.only !== 'phone'));
+  readonly bottomItems = computed(() => this.visible().filter((n) => n.bottom && n.only !== 'wide'));
   private url = toSignal(this.router.events.pipe(map(() => this.router.url)), { initialValue: this.router.url });
   /** Phone: full-screen khata pages (farmer ledger, You gave / You got) hide the bottom bar — they have their own buttons. */
   readonly hideBottom = computed(() => /^\/owner\/(farmers\/(?!new)[^/?#]+|spray\/|pay\/)/.test(this.url()));

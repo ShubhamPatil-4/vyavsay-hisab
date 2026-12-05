@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { LayoutShell, NavItem } from '../shared/layout-shell';
+import { adminGuard } from '../core/role.guard';
 
 /**
  * Phone (khata style, user's choice): bottom bar = Home (overview) + Farmers + More.
@@ -16,7 +17,7 @@ export const OWNER_NAV: NavItem[] = [
   { path: '/owner/reports', icon: 'bar_chart', label: 'nav.reports', only: 'wide' },
   // Seasons screen hidden for now (feature not offered yet). A season is still auto-created in the background.
   // { path: '/owner/seasons', icon: 'event', label: 'nav.seasons' },
-  { path: '/owner/settings', icon: 'settings', label: 'nav.settings', only: 'wide' },
+  { path: '/owner/settings', icon: 'settings', label: 'nav.settings', only: 'wide', admin: true },
   { path: '/owner/more', icon: 'more_horiz', label: 'nav.more', bottom: true, only: 'phone' },
 ];
 
@@ -45,7 +46,7 @@ export const OWNER_ROUTES: Routes = [
       { path: 'reports', loadComponent: () => import('./reports').then((m) => m.Reports) },
       // Seasons screen hidden for now — uncomment to enable again.
       // { path: 'seasons', loadComponent: () => import('./seasons').then((m) => m.Seasons) },
-      { path: 'settings', loadComponent: () => import('./settings').then((m) => m.Settings) },
+      { path: 'settings', canMatch: [adminGuard], loadComponent: () => import('./settings').then((m) => m.Settings) },
     ],
   },
 ];

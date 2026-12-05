@@ -12,7 +12,9 @@
     <button mat-icon-button [matMenuTriggerFor]="phMenu" [attr.aria-label]="'common.more' | transloco"><mat-icon>more_vert</mat-icon></button>
     <mat-menu #phMenu="matMenu" xPosition="before">
       <button mat-menu-item (click)="editFarmer()"><mat-icon>edit</mat-icon>{{ 'common.edit' | transloco }}</button>
-      <button mat-menu-item (click)="deleteFarmer()"><mat-icon class="gave">delete</mat-icon>{{ 'common.delete' | transloco }}</button>
+      @if (users.isAdmin()) {
+        <button mat-menu-item (click)="deleteFarmer()"><mat-icon class="gave">delete</mat-icon>{{ 'common.delete' | transloco }}</button>
+      }
     </mat-menu>
   </header>
   <div class="loader">
@@ -123,7 +125,9 @@
         <a mat-menu-item [href]="'tel:' + f?.mobile"><mat-icon>call</mat-icon>{{ 'common.call' | transloco }}</a>
       }
       <button mat-menu-item (click)="editFarmer()"><mat-icon>edit</mat-icon>{{ 'common.edit' | transloco }}</button>
-      <button mat-menu-item (click)="deleteFarmer()"><mat-icon class="gave">delete</mat-icon>{{ 'common.delete' | transloco }}</button>
+      @if (users.isAdmin()) {
+        <button mat-menu-item (click)="deleteFarmer()"><mat-icon class="gave">delete</mat-icon>{{ 'common.delete' | transloco }}</button>
+      }
     </mat-menu>
   </ng-container>
 

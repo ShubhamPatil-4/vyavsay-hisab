@@ -24,6 +24,7 @@ import { PaymentForm, PaymentFormData } from './payment-form';
 import { PlotForm, PlotFormData } from './plot-form';
 import { LedgerRow, buildLedger } from './ledger';
 import { FarmerBill } from './bill';
+import { UsersService } from '../core/users.service';
 import { Col, ResponsiveTable } from '../shared/responsive-table';
 import { KpiCard, KpiGrid } from '../shared/kpi';
 import { AppButton } from '../shared/button';
@@ -49,6 +50,8 @@ export class FarmerDetail implements OnInit {
   private t = inject(TranslocoService);
   private location = inject(Location);
   private bill = inject(FarmerBill);
+  /** Delete farmer is admin-only (also enforced by firestore.rules). */
+  readonly users = inject(UsersService);
 
   readonly farmer = signal<Doc<Farmer> | null>(null);
   readonly bal = signal<FarmerBalance>({ total: 0, received: 0, balance: 0, sprays: 0 });
@@ -204,6 +207,10 @@ export class FarmerDetail implements OnInit {
   async deleteFarmer(): Promise<void> {
     const f = this.farmer();
     if (!f) return;
+    if (!this.users.isAdmin()) {
+      this.ui.toast('users.adminOnly');
+      return;
+    }
     if (await this.people.hasRecords('farmer', f.id)) {
       this.ui.toast('farmer.hasRecords');
       return;

@@ -1,8 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AuthService } from '../core/auth.service';
+import { UsersService } from '../core/users.service';
 import { ThemeService } from '../core/theme.service';
 import { LangToggle } from '../shared/lang-toggle';
 import { InitialsPipe } from '../shared/pipes';
@@ -13,6 +14,7 @@ interface MoreLink {
   icon: string;
   label: string;
   tone: 'green' | 'orange' | 'blue' | 'red';
+  admin?: boolean;
 }
 
 /** Phone "More" tab: every screen that is not in the bottom bar, as one plain list. */
@@ -27,14 +29,18 @@ export class More {
   readonly theme = inject(ThemeService);
   private ui = inject(UiService);
 
-  readonly links: MoreLink[] = [
+  readonly users = inject(UsersService);
+  private readonly allLinks: MoreLink[] = [
     { path: '/owner/sprays', icon: 'water_drop', label: 'nav.sprays', tone: 'blue' },
     { path: '/owner/payments', icon: 'payments', label: 'nav.payments', tone: 'green' },
     { path: '/owner/drivers', icon: 'agriculture', label: 'nav.drivers', tone: 'orange' },
     { path: '/owner/reports', icon: 'bar_chart', label: 'nav.reports', tone: 'blue' },
     { path: '/owner/calculator', icon: 'calculate', label: 'nav.calculator', tone: 'orange' },
-    { path: '/owner/settings', icon: 'settings', label: 'nav.settings', tone: 'green' },
+    { path: '/owner/settings', icon: 'settings', label: 'nav.settings', tone: 'green', admin: true },
   ];
+
+  /** Settings is admin-only. */
+  readonly links = computed(() => this.allLinks.filter((l) => !l.admin || this.users.isAdmin()));
 
   async changePassword(): Promise<void> {
     const { ChangePassword } = await import('../auth/change-password');

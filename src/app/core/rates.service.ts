@@ -43,7 +43,8 @@ export class RatesService {
       this.app.set(app);
       if (role === 'owner') {
         if (!rates) {
-          await this.db.merge('settings', 'rates', { ...DEFAULT_RATES });
+          // Only the admin may write settings — for anyone else just use the defaults (never block loading).
+          await this.db.merge('settings', 'rates', { ...DEFAULT_RATES }).catch(() => undefined);
           this.rates.set(DEFAULT_RATES);
         } else {
           this.rates.set({ ...DEFAULT_RATES, ...stripMeta(rates) });

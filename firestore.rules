@@ -104,19 +104,23 @@ service cloud.firestore {
       allow create: if isSetupBatch() && request.resource.data.ownerUid == request.auth.uid;
       allow update, delete: if false;
     }
+    // Everyone signed in reads settings (rates, business name, UPI id); only the ADMIN changes them.
     match /settings/{id} {
       allow read: if id != 'setup' && isOwner();
-      allow create: if id != 'setup' && (isOwner() || (isSetupBatch() && id in ['app', 'rates']));
-      allow update: if id != 'setup' && isOwner();
+      allow create: if id != 'setup' && (isAdmin() || (isSetupBatch() && id in ['app', 'rates']));
+      allow update: if id != 'setup' && isAdmin();
       allow delete: if false;
     }
 
     // ---- master data ----
+    // Every user may add / edit farmers and drivers; only the ADMIN may delete them.
     match /farmers/{id} {
-      allow read, write: if isOwner();
+      allow read, create, update: if isOwner();
+      allow delete: if isAdmin();
     }
     match /drivers/{id} {
-      allow read, write: if isOwner();
+      allow read, create, update: if isOwner();
+      allow delete: if isAdmin();
     }
     match /plots/{id} {
       allow read, write: if isOwner();
