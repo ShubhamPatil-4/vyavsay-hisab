@@ -124,19 +124,50 @@ export class FarmerNew {
     return true;
   }
 
+  /** Phone: the problem may be off-screen — bring the first error into view. */
+  private showFirstError(): void {
+    setTimeout(() => {
+      const el = document.querySelector('app-farmer-new .mat-form-field-invalid, app-farmer-new .form-error, app-farmer-new .dup');
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      (el?.querySelector('input') as HTMLInputElement | null)?.focus({ preventScroll: true });
+    });
+  }
+
+  /**
+   * "Save & add spray" (and Enter in a field). This form has no [formGroup] (two groups: farmer + plot),
+   * so Angular's ngSubmit never fires — handle the native submit and stop the browser from reloading the page.
+   */
+  onSubmit(e: Event): void {
+    e.preventDefault();
+    if (!this.busy()) void this.save(true);
+  }
+
   async save(toSpray: boolean): Promise<void> {
     const farmerOk = this.farmer.valid;
     if (!farmerOk) this.farmer.markAllAsTouched();
     const plotOk = this.plotOk(toSpray);
-    if (!farmerOk || !plotOk) return;
+    if (!farmerOk || !plotOk) {
+      this.showFirstError();
+      return;
+    }
 
     this.busy.set(true);
     try {
       if (!this.dup()) {
-        const d = await this.findDuplicate();
+        // Only a convenience check: if it cannot run (offline), just save.
+        const d = await this.findDuplicate().catch(() => null);
         if (d) {
-          this.dup.set(d); // pressing save again = save anyway
-          return;
+          this.dup.set(d);
+          const go = await this.ui.confirm({
+            title: 'fn.dupTitle',
+            message: 'fn.dupMsg',
+            params: { name: d.name, village: d.village },
+            ok: 'pf.saveAnyway',
+          });
+          if (!go) {
+            this.showFirstError();
+            return;
+          }
         }
       }
       const farmerId = await this.people.saveFarmer(this.farmer.getRawValue());

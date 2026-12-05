@@ -445,7 +445,9 @@
     "or": "OR",
     "summary": "Summary",
     "acre": "acre",
-    "perSpray": "per spray"
+    "perSpray": "per spray",
+    "dupTitle": "Farmer already added?",
+    "dupMsg": "{{name}} from {{village}} is already in your list. Add another farmer with the same name?"
   },
   "pm": {
     "subIn": "Money received from a farmer",

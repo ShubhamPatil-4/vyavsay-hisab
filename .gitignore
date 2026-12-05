@@ -55,3 +55,7 @@ emulator-data/
 .tools/
 test-results/
 playwright-report/
+
+# Playwright output
+/test-results
+/playwright-report

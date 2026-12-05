@@ -21,7 +21,7 @@
     <mat-progress-bar mode="indeterminate" />
   }
 
-  <form class="layout" (ngSubmit)="save(true)" novalidate>
+  <form class="layout" (submit)="onSubmit($event)" novalidate>
     <div class="steps">
       <!-- ============ 1. Farmer ============ -->
       <section class="card step" [formGroup]="farmer">
