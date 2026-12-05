@@ -8,7 +8,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatMenuModule } from '@angular/material/menu';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { firstValueFrom } from 'rxjs';
 import { BalanceService, FarmerBalance } from '../core/balance.service';
 import { CalcService } from '../core/calc.service';
 import { todayStr } from '../core/date.util';
@@ -18,13 +17,13 @@ import { RatesService } from '../core/rates.service';
 import { SprayService } from '../core/spray.service';
 import { PageShell } from '../shared/page-shell';
 import { GunthaPipe, InitialsPipe, InrPipe, ShortDatePipe, formatGuntha, formatInr } from '../shared/pipes';
-import { shortDate } from '../core/date.util';
 import { ScreenService } from '../shared/screen.service';
 import { UiService } from '../shared/ui.service';
 import { PersonForm } from './farmer-form';
 import { PaymentForm, PaymentFormData } from './payment-form';
 import { PlotForm, PlotFormData } from './plot-form';
 import { LedgerRow, buildLedger } from './ledger';
+import { FarmerBill } from './bill';
 import { Col, ResponsiveTable } from '../shared/responsive-table';
 import { KpiCard, KpiGrid } from '../shared/kpi';
 import { AppButton } from '../shared/button';
@@ -49,6 +48,7 @@ export class FarmerDetail implements OnInit {
   private router = inject(Router);
   private t = inject(TranslocoService);
   private location = inject(Location);
+  private bill = inject(FarmerBill);
 
   readonly farmer = signal<Doc<Farmer> | null>(null);
   readonly bal = signal<FarmerBalance>({ total: 0, received: 0, balance: 0, sprays: 0 });
@@ -239,68 +239,24 @@ export class FarmerDetail implements OnInit {
     else if (r.payment) void this.youGot(r.payment);
   }
 
-  // ---------- WhatsApp bill (always Marathi) ----------
-  async billText(): Promise<string> {
-    await firstValueFrom(this.t.load('mr'));
-    const tr = (k: string, p?: Record<string, unknown>) => this.t.translate(k, p, 'mr');
-    const f = this.farmer()!;
-    const b = this.bal();
-    const app = this.rates.app();
-    const season = this.rates.openSeason();
-    const sprays = this.ledger()
-      .filter((r) => r.kind === 'spray' && (!season || r.date >= season.start))
-      .reverse();
-    const lines = [
-      `*${app?.businessName || tr('app.name')}*`,
-      tr('bill.title', { name: f.name, village: f.village }),
-      '',
-      ...sprays.map((r) => `${shortDate(r.date)} · ${r.plot} · ${formatGuntha(r.guntha)} ${tr('plot.guntha')} · ${formatInr(r.gave)}`),
-      '',
-      `${tr('bill.total')}: ${formatInr(b.total)}`,
-      `${tr('bill.received')}: ${formatInr(b.received)}`,
-      `*${tr('bill.balance')}: ${formatInr(b.balance)}*`,
-    ];
-    if (app?.upiId) lines.push('', `${tr('bill.upi')}: ${app.upiId}`);
-    lines.push('', tr('bill.thanks'));
-    return lines.join('\n');
+  // ---------- WhatsApp bill (always Marathi) — shared with the farmer list ----------
+  /** Done sprays already loaded on this page (avoids extra reads for the bill). */
+  private doneLoaded(): Doc<Spray>[] {
+    return this.ledger().filter((r) => r.kind === 'spray' && r.spray).map((r) => r.spray!);
   }
 
-  /** UPI QR for the pending amount (scan on the spot, or share on WhatsApp). */
-  async showQr(text?: string): Promise<void> {
+  showQr(): Promise<void> {
     const f = this.farmer();
-    const app = this.rates.app();
-    if (!f) return;
-    if (!app?.upiId) {
-      this.ui.toast('upi.noId');
-      return;
-    }
-    const { UpiQr } = await import('../shared/upi-qr');
-    await this.ui.open(UpiQr, {
-      upiId: app.upiId,
-      payee: app.businessName || this.t.translate('app.name'),
-      farmerName: f.name,
-      mobile: f.mobile,
-      amount: Math.max(0, this.bal().balance),
-      text: text ?? (await this.billText()),
-    });
+    return f ? this.bill.showQr(f, this.bal().balance) : Promise.resolve();
   }
 
-  async copyBill(): Promise<void> {
-    const text = await this.billText();
-    try {
-      await navigator.clipboard.writeText(text);
-      this.ui.toast('bill.copied');
-    } catch {
-      window.prompt('', text);
-    }
+  copyBill(): Promise<void> {
+    const f = this.farmer();
+    return f ? this.bill.copy(f, this.bal(), this.doneLoaded()) : Promise.resolve();
   }
 
-  /** Pending > 0 and a UPI id in Settings → share the bill WITH a UPI QR picture; otherwise text only. */
-  async sendWhatsApp(): Promise<void> {
-    const text = await this.billText();
-    if (this.rates.app()?.upiId && this.bal().balance > 0) return this.showQr(text);
-    const m = this.farmer()?.mobile;
-    const url = `https://wa.me/${m ? '91' + m : ''}?text=${encodeURIComponent(text)}`;
-    window.open(url, '_blank', 'noopener');
+  sendWhatsApp(): Promise<void> {
+    const f = this.farmer();
+    return f ? this.bill.sendWhatsApp(f, this.bal(), this.doneLoaded()) : Promise.resolve();
   }
 }

@@ -9,15 +9,15 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { RatesService } from '../core/rates.service';
-import { Subject, debounceTime, firstValueFrom } from 'rxjs';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { FarmerBill } from './bill';
+import { Subject, debounceTime } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BalanceService } from '../core/balance.service';
 import { Cursor, DbService } from '../core/db.service';
 import { Doc, Farmer } from '../core/models';
 import { PeopleService } from '../core/people.service';
-import { InitialsPipe, InrPipe, formatInr } from '../shared/pipes';
+import { InitialsPipe, InrPipe } from '../shared/pipes';
 import { UiService } from '../shared/ui.service';
 import { ScreenService } from '../shared/screen.service';
 import { KpiCard, KpiGrid } from '../shared/kpi';
@@ -56,8 +56,7 @@ export class Farmers implements OnInit {
   private db = inject(DbService);
   private ui = inject(UiService);
   private router = inject(Router);
-  private rates = inject(RatesService);
-  private t = inject(TranslocoService);
+  private bill = inject(FarmerBill);
 
   readonly rows = signal<Doc<Farmer>[]>([]);
   readonly balances = signal<Record<string, number>>({});
@@ -91,7 +90,6 @@ export class Farmers implements OnInit {
   }
 
   ngOnInit(): void {
-    void this.rates.load();
     void this.reload();
     void this.loadSummary();
   }
@@ -182,24 +180,9 @@ export class Farmers implements OnInit {
     }
   }
 
-  /** Owes money + UPI id set → UPI QR with a short Marathi message; otherwise just open the WhatsApp chat. */
-  async whatsApp(f: Doc<Farmer>): Promise<void> {
-    const due = this.balances()[f.id] ?? 0;
-    const app = this.rates.app();
-    if (!app?.upiId || due <= 0) {
-      window.open(`https://wa.me/91${f.mobile}`, '_blank', 'noopener');
-      return;
-    }
-    await firstValueFrom(this.t.load('mr'));
-    const text = this.t.translate('upi.msg', { name: f.name, amount: formatInr(due), upi: app.upiId }, 'mr');
-    const { UpiQr } = await import('../shared/upi-qr');
-    await this.ui.open(UpiQr, {
-      upiId: app.upiId,
-      payee: app.businessName || this.t.translate('app.name'),
-      farmerName: f.name,
-      mobile: f.mobile,
-      amount: due,
-      text,
-    });
+  /** Full Marathi bill on WhatsApp (+ UPI QR picture when money is pending) — same as the farmer page. */
+  whatsApp(f: Doc<Farmer>): Promise<void> {
+    return this.bill.sendWhatsApp(f, undefined, undefined, this.balances()[f.id]);
   }
+
 }
