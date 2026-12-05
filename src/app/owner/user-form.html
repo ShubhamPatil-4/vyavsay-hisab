@@ -24,6 +24,19 @@
       <input matInput formControlName="password2" type="password" autocomplete="new-password" />
       <mat-error><app-field-error [control]="form.controls.password2" kind="password" /></mat-error>
     </mat-form-field>
+    <div class="role-pick">
+      <span class="role-label">{{ 'users.role' | transloco }}</span>
+      <mat-radio-group formControlName="admin" class="roles" [attr.aria-label]="'users.role' | transloco">
+        <mat-radio-button [value]="false">
+          <strong>{{ 'users.roles.user' | transloco }}</strong>
+          <br /><small class="muted">{{ 'users.userHint' | transloco }}</small>
+        </mat-radio-button>
+        <mat-radio-button [value]="true">
+          <strong>{{ 'users.roles.admin' | transloco }}</strong>
+          <br /><small class="muted">{{ 'users.adminHint' | transloco }}</small>
+        </mat-radio-button>
+      </mat-radio-group>
+    </div>
     @if (error()) {
       <p class="form-error" role="alert">{{ 'auth.err.' + error() | transloco }}</p>
     }

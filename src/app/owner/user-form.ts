@@ -4,6 +4,7 @@ import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatRadioModule } from '@angular/material/radio';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { PASSWORD_MIN, USERNAME_RE, AuthErr, authErr } from '../core/auth.service';
 import { LangService } from '../core/lang.service';
@@ -15,8 +16,9 @@ import { FieldError } from '../shared/field-error';
 /** Admin only: create another login (name, username, password). */
 @Component({
   selector: 'app-user-form',
-  imports: [AppButton, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, TranslocoPipe, FieldError],
+  imports: [AppButton, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, MatRadioModule, TranslocoPipe, FieldError],
   templateUrl: './user-form.html',
+  styleUrl: './user-form.scss',
 })
 export class UserForm {
   private fb = inject(FormBuilder);
@@ -32,6 +34,7 @@ export class UserForm {
       username: ['', [Validators.required, Validators.pattern(USERNAME_RE)]],
       password: ['', [Validators.required, Validators.minLength(PASSWORD_MIN)]],
       password2: ['', Validators.required],
+      admin: [false],
     },
     { validators: passwordMatch },
   );
@@ -45,7 +48,7 @@ export class UserForm {
     this.busy.set(true);
     try {
       const v = this.form.getRawValue();
-      await this.users.create(v.name, v.username, v.password, this.lang.lang());
+      await this.users.create(v.name, v.username, v.password, this.lang.lang(), v.admin);
       this.ref.close(true);
     } catch (e) {
       this.error.set(authErr(e));

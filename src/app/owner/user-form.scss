@@ -1,0 +1,21 @@
+.role-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.role-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.roles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  mat-radio-button {
+    padding: 6px 8px;
+    border: 1px solid var(--app-border);
+    border-radius: 12px;
+  }
+}

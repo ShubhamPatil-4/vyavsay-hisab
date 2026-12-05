@@ -1,8 +1,9 @@
 rules_version = '2';
 
 // Patil Farm spray accounts. Only active users (role 'owner') can read or write data.
-// The ADMIN is the user who did the one-time setup (settings/setup.ownerUid): only the admin can
-// create more logins (from Settings → Users) or switch them off. Nobody can sign themselves up:
+// ADMINS: the MAIN admin (who did the one-time setup, settings/setup.ownerUid) plus any user an
+// admin marked `admin: true` (Settings → Users). Only admins create logins, switch them off,
+// change settings and delete farmers / drivers. Nobody can change the main admin. Nobody can sign themselves up:
 // an auth account without a users/{uid} profile gets no access at all.
 // Farmers and drivers are records, not users.
 service cloud.firestore {
@@ -20,9 +21,13 @@ service cloud.firestore {
         && me().role == 'owner'
         && me().active == true;
     }
+    function mainAdminUid() {
+      return get(/databases/$(database)/documents/settings/setup).data.ownerUid;
+    }
+    // ADMIN = the MAIN admin (who did the one-time setup) or any active user marked admin: true.
     function isAdmin() {
       return isOwner()
-        && get(/databases/$(database)/documents/settings/setup).data.ownerUid == request.auth.uid;
+        && (mainAdminUid() == request.auth.uid || me().get('admin', false) == true);
     }
     function setupDone() {
       return exists(/databases/$(database)/documents/settings/setup);
@@ -67,19 +72,23 @@ service cloud.firestore {
           && uid != request.auth.uid
           && request.resource.data.role == 'owner'
           && request.resource.data.active == true
+          && request.resource.data.get('admin', false) is bool
           && request.resource.data.username is string
           && request.resource.data.name is string);
-      // Anyone may edit their own name / language (never role or active flag);
-      // the admin may also rename another user or switch them off / on.
+      // Anyone may edit their own name / language (never role, active or admin);
+      // an admin may rename another user, switch them off / on, or give / take admin rights —
+      // but nobody can change the MAIN admin.
       allow update: if (isOwner()
           && uid == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys()
                .hasOnly(['name', 'lang', 'updatedAt', 'updatedBy']))
         || (isAdmin()
           && uid != request.auth.uid
+          && uid != mainAdminUid()
           && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['name', 'active', 'updatedAt', 'updatedBy'])
-          && request.resource.data.active is bool);
+               .hasOnly(['name', 'active', 'admin', 'updatedAt', 'updatedBy'])
+          && request.resource.data.active is bool
+          && request.resource.data.get('admin', false) is bool);
       allow delete: if false;
     }
 

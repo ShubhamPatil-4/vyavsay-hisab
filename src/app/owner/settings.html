@@ -6,7 +6,12 @@
       <ng-template #userActs let-u>
         @if (isMe(u)) {
           <span class="muted small">{{ 'users.you' | transloco }}</span>
+        } @else if (roleOf(u) === 'main') {
+          <span class="muted small">{{ 'users.mainLocked' | transloco }}</span>
         } @else {
+          <button app-btn="text" (click)="toggleAdmin(u)">
+            {{ (u.admin ? 'users.removeAdmin' : 'users.makeAdmin') | transloco }}
+          </button>
           <button app-btn="text" [class.gave]="u.active" [class.got]="!u.active" (click)="toggleUser(u)">
             {{ (u.active ? 'users.disable' : 'users.enable') | transloco }}
           </button>

@@ -27,6 +27,8 @@ export interface UserProfile extends Audit {
   role: Role;
   lang: Lang;
   active: boolean;
+  /** Extra admin (given by an admin). The MAIN admin is settings/setup.ownerUid. */
+  admin?: boolean;
 }
 
 export interface Farmer extends Audit {

@@ -478,7 +478,7 @@
   },
   "users": {
     "title": "Users (logins)",
-    "hint": "Only you (the admin) can add logins. New users can add farmers, sprays and payments, but cannot manage users, open Settings or delete farmers / drivers.",
+    "hint": "Admins can add logins, change Settings and delete farmers / drivers. Normal users can add farmers, sprays and payments only. The main admin (who did the setup) can never be removed.",
     "add": "Add user",
     "addHint": "Give this person a username and password. They log in on the same login page.",
     "create": "Create login",
@@ -489,7 +489,22 @@
     "enable": "Switch on",
     "disableTitle": "Switch off this login?",
     "disableMsg": "{{name}} will be logged out and cannot log in until you switch the login on again. Their entries stay.",
-    "adminOnly": "Only the admin can delete farmers and drivers."
+    "adminOnly": "Only the admin can delete farmers and drivers.",
+    "role": "Role",
+    "roles": {
+      "main": "Main admin",
+      "admin": "Admin",
+      "user": "User"
+    },
+    "makeAdmin": "Make admin",
+    "removeAdmin": "Remove admin",
+    "makeAdminTitle": "Make this user an admin?",
+    "makeAdminMsg": "{{name}} will be able to add users, change Settings (rates, UPI id) and delete farmers / drivers.",
+    "removeAdminTitle": "Remove admin rights?",
+    "removeAdminMsg": "{{name}} becomes a normal user: can add farmers, sprays and payments only.",
+    "mainLocked": "Main admin — cannot be changed",
+    "adminHint": "Can add users, change Settings and delete farmers / drivers",
+    "userHint": "Can add farmers, sprays and payments only"
   },
   "forgot": {
     "link": "Forgot password?",

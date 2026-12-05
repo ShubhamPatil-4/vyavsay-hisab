@@ -18,7 +18,12 @@ export class UsersService {
   private auth = inject(AuthService);
 
   private readonly adminUid = signal<string | null>(null);
-  readonly isAdmin = computed(() => !!this.auth.user() && this.auth.user()!.uid === this.adminUid());
+  /** The MAIN admin (did the one-time setup) — can never be changed or switched off. */
+  readonly mainAdminUid = this.adminUid.asReadonly();
+  /** Main admin, or a user marked admin: true by an admin. */
+  readonly isAdmin = computed(
+    () => !!this.auth.user() && (this.auth.user()!.uid === this.adminUid() || this.auth.profile()?.admin === true),
+  );
 
   constructor() {
     // Know who the admin is as soon as someone is signed in (admin-only buttons: Users, Delete farmer/driver).
@@ -44,7 +49,7 @@ export class UsersService {
   }
 
   /** Creates the auth account (second app) + the users/{uid} profile (admin's session). */
-  async create(name: string, username: string, password: string, lang: UserProfile['lang']): Promise<void> {
+  async create(name: string, username: string, password: string, lang: UserProfile['lang'], admin = false): Promise<void> {
     const app = initializeApp(environment.firebase, `add-user-${Date.now()}`);
     try {
       const auth2 = initializeAuth(app, { persistence: inMemoryPersistence });
@@ -60,6 +65,7 @@ export class UsersService {
             role: 'owner',
             lang,
             active: true,
+            admin,
           }),
         );
       } catch (e) {
@@ -71,6 +77,11 @@ export class UsersService {
     } finally {
       await deleteApp(app).catch(() => undefined);
     }
+  }
+
+  /** Give / take admin rights (never for yourself or the main admin — rules enforce it too). */
+  setAdmin(uid: string, admin: boolean) {
+    return this.db.update('users', uid, { admin });
   }
 
   /** Switch a login off (cannot log in any more, signed out at once) or back on. */

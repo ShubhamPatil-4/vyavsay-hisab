@@ -38,8 +38,14 @@ export class Settings implements OnInit {
   readonly userCols: Col<Doc<UserProfile>>[] = [
     { key: 'name', label: 'common.name', primary: true },
     { key: 'username', label: 'auth.username' },
+    { key: 'role', label: 'users.role', type: 'key', keyPrefix: 'users.roles.', value: (u) => this.roleOf(u) },
     { key: 'active', label: 'users.status', value: (u) => (u.active ? '✓' : '✕'), cls: (u) => (u.active ? 'got' : 'gave') },
   ];
+
+  /** main = did the setup (cannot be changed) · admin · user */
+  roleOf(u: Doc<UserProfile>): 'main' | 'admin' | 'user' {
+    return u.id === this.usersSvc.mainAdminUid() ? 'main' : u.admin ? 'admin' : 'user';
+  }
   readonly backingUp = signal(false);
   readonly defaults = DEFAULT_RATES;
 
@@ -131,12 +137,32 @@ export class Settings implements OnInit {
     }
   }
 
+  async toggleAdmin(u: Doc<UserProfile>): Promise<void> {
+    if (this.isMe(u) || this.roleOf(u) === 'main') return;
+    const give = !u.admin;
+    const ok = await this.ui.confirm({
+      title: give ? 'users.makeAdminTitle' : 'users.removeAdminTitle',
+      message: give ? 'users.makeAdminMsg' : 'users.removeAdminMsg',
+      params: { name: u.name },
+      ok: give ? 'users.makeAdmin' : 'users.removeAdmin',
+      danger: !give,
+    });
+    if (!ok) return;
+    try {
+      await this.usersSvc.setAdmin(u.id, give);
+      this.ui.saved();
+      await this.loadUsers();
+    } catch (e) {
+      this.ui.error(e);
+    }
+  }
+
   isMe(u: Doc<UserProfile>): boolean {
     return u.id === this.auth.user()?.uid;
   }
 
   async toggleUser(u: Doc<UserProfile>): Promise<void> {
-    if (this.isMe(u)) return;
+    if (this.isMe(u) || this.roleOf(u) === 'main') return;
     const turnOff = u.active;
     if (turnOff && !(await this.ui.confirm({ title: 'users.disableTitle', message: 'users.disableMsg', params: { name: u.name }, ok: 'users.disable', danger: true }))) return;
     try {

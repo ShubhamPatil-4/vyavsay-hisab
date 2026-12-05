@@ -279,3 +279,38 @@ describe('settings', () => {
     await assertSucceeds(setDoc(doc(admin, 'settings/rates'), { rate: 50 }, { merge: true }));
   });
 });
+
+describe('extra admins (admin: true)', () => {
+  const ADM2 = 'admin2-uid';
+  const USER = 'user-uid';
+  const p = (username: string, admin = false) => ({ name: username, username, role: 'owner', lang: 'mr', active: true, admin });
+
+  it('an admin can create a user as admin or as normal user', async () => {
+    await seed();
+    const db = env.authenticatedContext(OWNER).firestore();
+    await assertSucceeds(setDoc(doc(db, 'users', ADM2), p('adm2', true)));
+    await assertSucceeds(setDoc(doc(db, 'users', USER), p('usr', false)));
+  });
+
+  it('an extra admin has admin rights, but cannot touch the main admin', async () => {
+    await seed();
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'users', ADM2), p('adm2', true));
+      await setDoc(doc(ctx.firestore(), 'users', USER), p('usr'));
+    });
+    const db = env.authenticatedContext(ADM2).firestore();
+    await assertSucceeds(setDoc(doc(db, 'settings/rates'), { rate: 47 }, { merge: true }));
+    await assertSucceeds(deleteDoc(doc(db, 'farmers/f1')));
+    await assertSucceeds(updateDoc(doc(db, 'users', USER), { admin: true }));
+    await assertFails(updateDoc(doc(db, 'users', OWNER), { active: false }));
+    await assertFails(updateDoc(doc(db, 'users', OWNER), { admin: false }));
+  });
+
+  it('a normal user cannot make themselves (or anyone) admin', async () => {
+    await seed();
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'users', USER), p('usr')));
+    const db = env.authenticatedContext(USER).firestore();
+    await assertFails(updateDoc(doc(db, 'users', USER), { admin: true }));
+    await assertFails(setDoc(doc(db, 'settings/rates'), { rate: 1 }, { merge: true }));
+  });
+});
